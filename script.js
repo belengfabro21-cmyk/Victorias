@@ -6,7 +6,7 @@ const CATEGORIAS = [
   "Dardo cinco"
 ];
 
-const RUTA_FONDO_CROMO = "./fondo-cromo.png";
+const RUTA_FONDO_CROMO = "./fondo-cromo.jpg";
 const GIF_JUGADOR_1 = "./ale.gif";
 const GIF_JUGADOR_2 = "./belen.gif";
 
