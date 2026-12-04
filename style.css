@@ -7,8 +7,11 @@
 html,
 body {
   font-family: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
-  background: linear-gradient(135deg, #e8f8f0 0%, #fce8f3 50%, #efe7fc 100%) !important;
-  color: #362344 !important;
+  background-color: #dfeee7 !important;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='24' cy='24' r='2.2' fill='%23b589c9' fill-opacity='0.35'/%3E%3Ccircle cx='92' cy='34' r='2.2' fill='%2378b59a' fill-opacity='0.35'/%3E%3Ccircle cx='62' cy='86' r='2.2' fill='%23d488ab' fill-opacity='0.35'/%3E%3Cpath d='M28 76 C28 71, 34 71, 34 76 C39 76, 39 82, 34 82 C34 87, 28 87, 28 82 C23 82, 23 76, 28 76 Z' stroke='%23d488ab' stroke-opacity='0.32' stroke-width='1.4'/%3E%3Cpath d='M86 82 L88 87 L93 89 L88 91 L86 96 L84 91 L79 89 L84 87 Z' fill='%23b589c9' fill-opacity='0.28'/%3E%3Cpath d='M58 24 C55 20, 49 23, 52 28 C54 31, 58 34, 58 34 C58 34, 62 31, 64 28 C67 23, 61 20, 58 24 Z' fill='%23df98b8' fill-opacity='0.26'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(145deg, #dceee5 0%, #f2dde8 52%, #e3daf5 100%) !important;
+  color: #352242 !important;
   min-height: 100vh;
   overflow-x: hidden;
 }
@@ -20,17 +23,17 @@ body {
 
 .menu-lateral {
   width: 230px;
-  background: linear-gradient(180deg, #d8f4e6 0%, #f9e1ee 55%, #e7dcfa 100%) !important;
+  background: linear-gradient(180deg, #cde8dc 0%, #efd4e3 55%, #dcd0f2 100%) !important;
   padding: 22px 18px;
-  border-right: 2px solid rgba(214, 168, 224, 0.55);
+  border-right: 2px solid rgba(182, 146, 204, 0.45);
   flex-shrink: 0;
-  box-shadow: 4px 0 22px rgba(176, 138, 199, 0.16);
+  box-shadow: 4px 0 20px rgba(132, 104, 156, 0.14);
 }
 
 .menu-lateral h2 {
   font-size: 1.3rem;
   margin-bottom: 18px;
-  color: #5a346e;
+  color: #523066;
   letter-spacing: 0.5px;
 }
 
@@ -43,9 +46,9 @@ body {
 .item-menu {
   position: relative;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.72);
-  color: #462b59;
-  border: 1.5px solid rgba(212, 166, 222, 0.55);
+  background: rgba(255, 250, 253, 0.68);
+  color: #422754;
+  border: 1.5px solid rgba(184, 148, 206, 0.45);
   text-align: left;
   padding: 11px 14px;
   border-radius: 16px;
@@ -56,18 +59,18 @@ body {
 }
 
 .item-menu:hover {
-  background: rgba(252, 212, 234, 0.85);
-  border-color: #f0a7cf;
-  color: #351d47;
+  background: rgba(247, 206, 228, 0.8);
+  border-color: #df9bc0;
+  color: #321942;
   transform: translateX(3px);
 }
 
 .item-menu.activo {
-  background: linear-gradient(135deg, #b8f0d4 0%, #f9c4e0 55%, #d9c5fa 100%);
-  color: #2d193d;
+  background: linear-gradient(135deg, #a8e2c6 0%, #f0b8d6 55%, #cbb7f2 100%);
+  color: #2b163b;
   font-weight: 800;
-  border-color: #c59ae6;
-  box-shadow: 0 6px 18px rgba(194, 145, 214, 0.34);
+  border-color: #b48bd8;
+  box-shadow: 0 6px 16px rgba(154, 118, 178, 0.26);
 }
 
 .zona-principal {
@@ -76,33 +79,29 @@ body {
   justify-content: center;
   align-items: center;
   padding: 28px;
-  background:
-    radial-gradient(circle at 12% 18%, rgba(184, 240, 212, 0.65), transparent 45%),
-    radial-gradient(circle at 88% 18%, rgba(249, 196, 224, 0.65), transparent 45%),
-    radial-gradient(circle at 50% 90%, rgba(217, 197, 250, 0.65), transparent 52%) !important;
 }
 
 .tarjeta-contenido {
-  background: rgba(255, 252, 255, 0.88) !important;
-  backdrop-filter: blur(8px);
-  border: 2px solid rgba(214, 168, 224, 0.6);
+  background: rgba(248, 243, 250, 0.9) !important;
+  backdrop-filter: blur(6px);
+  border: 2px solid rgba(184, 148, 206, 0.5);
   border-radius: 26px;
   padding: 30px;
   max-width: 540px;
   text-align: center;
   box-shadow:
-    0 18px 42px rgba(158, 122, 184, 0.2),
-    0 0 0 6px rgba(216, 244, 230, 0.55);
+    0 16px 36px rgba(124, 96, 148, 0.16),
+    0 0 0 5px rgba(206, 235, 221, 0.45);
 }
 
 .tarjeta-contenido h1 {
   margin-bottom: 10px;
-  color: #5f3673;
+  color: #57326b;
   font-size: 2rem;
 }
 
 .tarjeta-contenido p {
-  color: #4b355c;
+  color: #463257;
   font-size: 1rem;
   line-height: 1.5;
 }
