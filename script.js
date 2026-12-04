@@ -1,14 +1,10 @@
 const CATEGORIAS = [
-  "Cultura",
-  "Arte",
-  "Deportes",
-  "Geografía",
-  "Ciencia",
-  "Historia"
+  "Dardo uno",
+  "Dardo dos",
+  "Dardo tres",
+  "Dardo cuatro",
+  "Dardo cinco"
 ];
-
-// Opcional: cuando tengas tu Google Sheets publicado como CSV, pega aquí su enlace
-const URL_HOJA_CSV = "";
 
 const apartados = {
   inicio: {
@@ -16,8 +12,8 @@ const apartados = {
     descripcion: "Elige un apartado en el menú de la izquierda para empezar."
   },
   juego1: {
-    titulo: "301 — Perfiles y Categorías",
-    descripcion: "Consulta la puntuación total de cada jugador, su foto y en qué categorías destaca más."
+    titulo: "301",
+    descripcion: ""
   },
   juego2: {
     titulo: "Juego 2",
@@ -29,7 +25,7 @@ const apartados = {
   }
 };
 
-const STORAGE_KEY = "victorias_301_perfiles_v1";
+const STORAGE_KEY = "victorias_301_pokemon_v1";
 
 function crearEstadoInicial() {
   const categoriasBase = () =>
@@ -37,15 +33,13 @@ function crearEstadoInicial() {
 
   return {
     j1: {
-      nombre: "Jugador 1",
-      // Puedes poner aquí la ruta de una imagen en tu repo, ej: "./jugador1.jpg" o una URL
-      foto: "https://via.placeholder.com/96/2563eb/ffffff?text=J1",
+      nombre: "Ale",
+      gif: "./ale.gif",
       categorias: categoriasBase()
     },
     j2: {
-      nombre: "Jugador 2",
-      // Puedes poner aquí la ruta de una imagen en tu repo, ej: "./jugador2.jpg" o una URL
-      foto: "https://via.placeholder.com/96/059669/ffffff?text=J2",
+      nombre: "Belén",
+      gif: "./belen.gif",
       categorias: categoriasBase()
     },
     registro: []
@@ -58,15 +52,23 @@ function cargarEstado() {
     if (!guardado) return crearEstadoInicial();
     const parsed = JSON.parse(guardado);
     const base = crearEstadoInicial();
+
+    const limpiarGif = (valor, respaldo) => {
+      if (!valor || String(valor).startsWith("http")) return respaldo;
+      return String(valor);
+    };
+
     return {
       j1: {
         ...base.j1,
-        ...parsed.j1,
+        nombre: "Ale",
+        gif: limpiarGif(parsed.j1?.gif, base.j1.gif),
         categorias: { ...base.j1.categorias, ...(parsed.j1?.categorias || {}) }
       },
       j2: {
         ...base.j2,
-        ...parsed.j2,
+        nombre: "Belén",
+        gif: limpiarGif(parsed.j2?.gif, base.j2.gif),
         categorias: { ...base.j2.categorias, ...(parsed.j2?.categorias || {}) }
       },
       registro: Array.isArray(parsed.registro) ? parsed.registro : []
@@ -79,29 +81,18 @@ function cargarEstado() {
 let estado301 = cargarEstado();
 
 function guardarEstado() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(estado301));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(estado301));
+  } catch {
+    // Si un GIF base64 supera el límite de almacenamiento local, sigue funcionando en memoria
+  }
 }
 
 function sumaTotalJugador(jugador) {
-  return Object.values(jugador.categorias).reduce((acc, val) => acc + Number(val || 0), 0);
-}
-
-function categoriaMasFuerte(jugador) {
-  let mejorCat = CATEGORIAS[0];
-  let maxPuntos = -Infinity;
-  let todoCero = true;
-
-  for (const cat of CATEGORIAS) {
-    const pts = Number(jugador.categorias[cat] || 0);
-    if (pts > 0) todoCero = false;
-    if (pts > maxPuntos) {
-      maxPuntos = pts;
-      mejorCat = cat;
-    }
-  }
-
-  if (todoCero) return "Sin datos aún";
-  return `${mejorCat} (${maxPuntos} pts)`;
+  return Object.values(jugador.categorias).reduce(
+    (acc, val) => acc + Number(val || 0),
+    0
+  );
 }
 
 function cambiarApartado(clave, botonPulsado) {
@@ -113,12 +104,9 @@ function cambiarApartado(clave, botonPulsado) {
   const zonaDinamica = document.getElementById("zona-dinamica");
 
   if (clave === "juego1") {
-    tarjeta.style.maxWidth = "860px";
+    tarjeta.style.maxWidth = "900px";
     tarjeta.style.width = "100%";
     renderizarVista301(zonaDinamica);
-    if (URL_HOJA_CSV) {
-      sincronizarDesdeCSV(URL_HOJA_CSV);
-    }
   } else {
     tarjeta.style.maxWidth = "520px";
     tarjeta.style.width = "auto";
@@ -131,53 +119,62 @@ function cambiarApartado(clave, botonPulsado) {
   botonPulsado.classList.add("activo");
 }
 
-function tarjetaPerfilHTML(claveJugador, jugador, colorAcento) {
+function cromoPokemonHTML(claveJugador, jugador, colorMarco, degradadoCabecera) {
   const total = sumaTotalJugador(jugador);
-  const fuerte = categoriaMasFuerte(jugador);
+  const idInputArchivo = `archivo-gif-${claveJugador}`;
 
   const filasCategorias = CATEGORIAS.map(
     (cat) => `
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;background:rgba(255,255,255,0.05);border-radius:6px;font-size:0.9rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:rgba(15,23,42,0.65);border:1px solid rgba(255,255,255,0.12);border-radius:8px;font-size:0.9rem;color:#f8fafc;">
         <span>${escapeHtml(cat)}</span>
-        <strong>${Number(jugador.categorias[cat] || 0)}</strong>
+        <strong style="color:#fde047;">${Number(jugador.categorias[cat] || 0)}</strong>
       </div>
     `
   ).join("");
 
   return `
-    <div style="background:rgba(15,23,42,0.72);border:1px solid rgba(255,255,255,0.16);border-radius:12px;padding:16px;">
-      <div style="display:flex;gap:14px;align-items:center;margin-bottom:12px;">
-        <img src="${escapeAttr(jugador.foto)}" alt="${escapeAttr(jugador.nombre)}"
-          style="width:76px;height:76px;object-fit:cover;border-radius:50%;border:2px solid ${colorAcento};flex-shrink:0;background:#1e293b;" />
-        <div style="flex:1;min-width:0;">
-          <input type="text" value="${escapeAttr(jugador.nombre)}"
-            onchange="editarPerfil('${claveJugador}', 'nombre', this.value)"
-            title="Nombre del jugador"
-            style="width:100%;background:transparent;color:#fff;border:none;border-bottom:1px solid rgba(255,255,255,0.25);font-size:1.1rem;font-weight:bold;padding:2px 0;margin-bottom:6px;" />
-          <div style="font-size:1.6rem;font-weight:bold;color:${colorAcento};line-height:1.1;">
-            ${total} <span style="font-size:0.85rem;font-weight:normal;color:#cbd5e1;">pts totales</span>
-          </div>
-          <div style="font-size:0.85rem;color:#fbbf24;margin-top:4px;">
-            Más fuerte en: <strong>${escapeHtml(fuerte)}</strong>
-          </div>
-        </div>
+    <div style="background:linear-gradient(155deg,#1e293b 0%,#0f172a 100%);border:6px solid #facc15;box-shadow:0 0 0 3px ${colorMarco},0 14px 28px rgba(0,0,0,0.55);border-radius:18px;padding:14px;position:relative;overflow:hidden;">
+      <div style="background:${degradadoCabecera};border:2px solid #fef08a;border-radius:12px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.4);">
+        <span style="font-weight:900;font-size:1.15rem;color:#0f172a;letter-spacing:0.3px;">${escapeHtml(jugador.nombre)}</span>
+        <span style="background:#0f172a;color:#fde047;font-weight:800;font-size:0.95rem;padding:3px 10px;border-radius:999px;border:1px solid #facc15;">
+          ${total} PTS
+        </span>
       </div>
 
-      <div style="margin-bottom:12px;">
-        <label style="display:block;font-size:0.78rem;color:#94a3b8;margin-bottom:4px;">
-          Imagen del perfil (ruta en GitHub o enlace URL):
+      <div style="background:linear-gradient(135deg,rgba(250,204,21,0.22),rgba(255,255,255,0.06));border:3px solid #e2e8f0;border-radius:12px;padding:6px;margin-bottom:12px;display:flex;justify-content:center;align-items:center;min-height:175px;overflow:hidden;">
+        <img src="${escapeAttr(jugador.gif)}" alt="${escapeAttr(jugador.nombre)}"
+          style="max-height:165px;width:100%;object-fit:contain;border-radius:8px;display:block;" />
+      </div>
+
+      <div style="margin-bottom:12px;text-align:center;">
+        <label for="${idInputArchivo}" style="display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(250,204,21,0.16);border:1px solid #facc15;color:#fef08a;font-size:0.8rem;font-weight:700;cursor:pointer;">
+          Elegir GIF desde el ordenador
         </label>
-        <input type="text" value="${escapeAttr(jugador.foto)}"
-          onchange="editarPerfil('${claveJugador}', 'foto', this.value)"
-          placeholder="Ej: ./foto-j1.jpg o https://..."
-          style="width:100%;padding:6px 8px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:#0f172a;color:#e2e8f0;font-size:0.85rem;" />
+        <input id="${idInputArchivo}" type="file" accept="image/gif,image/*"
+          onchange="cargarGifDesdeOrdenador('${claveJugador}', this)"
+          style="display:none;" />
       </div>
 
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+      <div style="display:grid;grid-template-columns:1fr;gap:6px;">
         ${filasCategorias}
       </div>
     </div>
   `;
+}
+
+function cargarGifDesdeOrdenador(claveJugador, inputArchivo) {
+  const archivo = inputArchivo.files && inputArchivo.files[0];
+  if (!archivo) return;
+
+  const lector = new FileReader();
+  lector.onload = function (evento) {
+    if (typeof evento.target?.result === "string") {
+      estado301[claveJugador].gif = evento.target.result;
+      guardarEstado();
+      renderizarVista301(document.getElementById("zona-dinamica"));
+    }
+  };
+  lector.readAsDataURL(archivo);
 }
 
 function renderizarVista301(contenedor) {
@@ -205,14 +202,24 @@ function renderizarVista301(contenedor) {
     .join("");
 
   contenedor.innerHTML = `
-    <div style="margin-top:18px;text-align:left;">
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin-bottom:20px;">
-        ${tarjetaPerfilHTML("j1", estado301.j1, "#60a5fa")}
-        ${tarjetaPerfilHTML("j2", estado301.j2, "#34d399")}
+    <div style="margin-top:16px;text-align:left;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px;margin-bottom:20px;">
+        ${cromoPokemonHTML(
+          "j1",
+          estado301.j1,
+          "#ef4444",
+          "linear-gradient(90deg,#f87171 0%,#facc15 100%)"
+        )}
+        ${cromoPokemonHTML(
+          "j2",
+          estado301.j2,
+          "#3b82f6",
+          "linear-gradient(90deg,#60a5fa 0%,#facc15 100%)"
+        )}
       </div>
 
-      <div style="background:rgba(15,23,42,0.72);border:1px solid rgba(255,255,255,0.16);border-radius:12px;padding:14px;margin-bottom:16px;">
-        <h3 style="margin:0 0 10px 0;font-size:1rem;">Añadir puntuación manual por categoría</h3>
+      <div style="background:rgba(15,23,42,0.78);border:1px solid rgba(255,255,255,0.16);border-radius:12px;padding:14px;margin-bottom:16px;">
+        <h3 style="margin:0 0 10px 0;font-size:1rem;">Añadir puntuación manual</h3>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
           <select id="sel-jugador" style="padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:#0f172a;color:#fff;">
             ${opcionesJugador}
@@ -234,7 +241,7 @@ function renderizarVista301(contenedor) {
         <p id="mensaje-301" style="margin:8px 0 0 0;min-height:18px;font-size:0.85rem;color:#93c5fd;"></p>
       </div>
 
-      <div style="max-height:190px;overflow-y:auto;background:rgba(15,23,42,0.72);border:1px solid rgba(255,255,255,0.16);border-radius:12px;">
+      <div style="max-height:190px;overflow-y:auto;background:rgba(15,23,42,0.78);border:1px solid rgba(255,255,255,0.16);border-radius:12px;">
         <table style="width:100%;border-collapse:collapse;font-size:0.9rem;">
           <thead>
             <tr style="background:rgba(255,255,255,0.08);text-align:left;">
@@ -253,14 +260,6 @@ function renderizarVista301(contenedor) {
       </div>
     </div>
   `;
-}
-
-function editarPerfil(claveJugador, campo, valor) {
-  const limpio = String(valor).trim();
-  if (!limpio) return;
-  estado301[claveJugador][campo] = limpio;
-  guardarEstado();
-  renderizarVista301(document.getElementById("zona-dinamica"));
 }
 
 function anadirPuntosManual() {
@@ -294,51 +293,6 @@ function reiniciarDatos301() {
   estado301 = crearEstadoInicial();
   guardarEstado();
   renderizarVista301(document.getElementById("zona-dinamica"));
-}
-
-// Lee un CSV publicado desde Google Sheets con columnas: jugador,categoria,puntos
-// Ejemplo de fila en jugador: "1" o "j1" para Jugador 1, "2" o "j2" para Jugador 2
-async function sincronizarDesdeCSV(url) {
-  try {
-    const resp = await fetch(url);
-    if (!resp.ok) return;
-    const texto = await resp.text();
-    const lineas = texto.trim().split(/\r?\n/).slice(1);
-    const frescas = crearEstadoInicial();
-
-    for (const linea of lineas) {
-      if (!linea.trim()) continue;
-      const [rawJugador, rawCat, rawPts] = linea.split(",").map((s) => s.trim());
-      const pts = Number(rawPts);
-      const cat = CATEGORIAS.find((c) => c.toLowerCase() === (rawCat || "").toLowerCase());
-      const jKey =
-        rawJugador === "1" || rawJugador?.toLowerCase() === "j1"
-          ? "j1"
-          : rawJugador === "2" || rawJugador?.toLowerCase() === "j2"
-          ? "j2"
-          : null;
-
-      if (jKey && cat && !Number.isNaN(pts)) {
-        frescas[jKey].categorias[cat] += pts;
-        frescas.registro.push({
-          jugadorKey: jKey,
-          jugadorNombre: frescas[jKey].nombre,
-          categoria: cat,
-          puntos: pts
-        });
-      }
-    }
-
-    frescas.j1.foto = estado301.j1.foto;
-    frescas.j2.foto = estado301.j2.foto;
-    frescas.j1.nombre = estado301.j1.nombre;
-    frescas.j2.nombre = estado301.j2.nombre;
-    estado301 = frescas;
-    guardarEstado();
-    renderizarVista301(document.getElementById("zona-dinamica"));
-  } catch {
-    // Si falla la red o el CSV, mantiene los datos locales
-  }
 }
 
 function escapeHtml(texto) {
