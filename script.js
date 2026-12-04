@@ -6,6 +6,10 @@ const CATEGORIAS = [
   "Dardo cinco"
 ];
 
+const RUTA_FONDO_CROMO = "./fondo-cromo.png";
+const GIF_JUGADOR_1 = "./ale.gif";
+const GIF_JUGADOR_2 = "./belen.gif";
+
 const apartados = {
   inicio: {
     titulo: "Bienvenido",
@@ -25,22 +29,29 @@ const apartados = {
   }
 };
 
-const STORAGE_KEY = "victorias_301_menta_v1";
+const STORAGE_KEY = "victorias_301_cromo_diario_v1";
+
+function obtenerFechaHoy() {
+  const ahora = new Date();
+  const anio = ahora.getFullYear();
+  const mes = String(ahora.getMonth() + 1).padStart(2, "0");
+  const dia = String(ahora.getDate()).padStart(2, "0");
+  return `${anio}-${mes}-${dia}`;
+}
 
 function crearEstadoInicial() {
   const categoriasBase = () =>
     Object.fromEntries(CATEGORIAS.map((cat) => [cat, 0]));
 
   return {
-    fondoCromo: "./fondo-cromo.png",
     j1: {
       nombre: "Ale",
-      gif: "./ale.gif",
+      gif: GIF_JUGADOR_1,
       categorias: categoriasBase()
     },
     j2: {
       nombre: "Belén",
-      gif: "./belen.gif",
+      gif: GIF_JUGADOR_2,
       categorias: categoriasBase()
     },
     registro: []
@@ -54,26 +65,25 @@ function cargarEstado() {
     const parsed = JSON.parse(guardado);
     const base = crearEstadoInicial();
 
-    const limpiarRutaLocal = (valor, respaldo) => {
-      if (!valor || String(valor).startsWith("http")) return respaldo;
-      return String(valor);
-    };
-
     return {
-      fondoCromo: limpiarRutaLocal(parsed.fondoCromo, base.fondoCromo),
       j1: {
         ...base.j1,
         nombre: "Ale",
-        gif: limpiarRutaLocal(parsed.j1?.gif, base.j1.gif),
+        gif: GIF_JUGADOR_1,
         categorias: { ...base.j1.categorias, ...(parsed.j1?.categorias || {}) }
       },
       j2: {
         ...base.j2,
         nombre: "Belén",
-        gif: limpiarRutaLocal(parsed.j2?.gif, base.j2.gif),
+        gif: GIF_JUGADOR_2,
         categorias: { ...base.j2.categorias, ...(parsed.j2?.categorias || {}) }
       },
-      registro: Array.isArray(parsed.registro) ? parsed.registro : []
+      registro: Array.isArray(parsed.registro)
+        ? parsed.registro.map((item) => ({
+            ...item,
+            fecha: item.fecha || obtenerFechaHoy()
+          }))
+        : []
     };
   } catch {
     return crearEstadoInicial();
@@ -83,11 +93,7 @@ function cargarEstado() {
 let estado301 = cargarEstado();
 
 function guardarEstado() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(estado301));
-  } catch {
-    // Si un archivo local pesa mucho para localStorage, sigue activo en la sesión actual
-  }
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(estado301));
 }
 
 function sumaTotalJugador(jugador) {
@@ -106,7 +112,7 @@ function cambiarApartado(clave, botonPulsado) {
   const zonaDinamica = document.getElementById("zona-dinamica");
 
   if (clave === "juego1") {
-    tarjeta.style.maxWidth = "860px";
+    tarjeta.style.maxWidth = "880px";
     tarjeta.style.width = "100%";
     renderizarVista301(zonaDinamica);
   } else {
@@ -121,64 +127,39 @@ function cambiarApartado(clave, botonPulsado) {
   botonPulsado.classList.add("activo");
 }
 
-function cromoLimpioHTML(claveJugador, jugador) {
+function cromoJugadorHTML(jugador, colorBorde) {
   const total = sumaTotalJugador(jugador);
   const textoPuntos = `${total} ${total === 1 ? "punto" : "puntos"}`;
-  const idGifInput = `input-gif-${claveJugador}`;
 
   return `
     <div style="
-      background-image: linear-gradient(rgba(10, 22, 19, 0.52), rgba(10, 22, 19, 0.68)), url('${escapeAttr(estado301.fondoCromo)}');
+      background-image: linear-gradient(rgba(8, 20, 17, 0.32), rgba(8, 20, 17, 0.48)), url('${escapeAttr(RUTA_FONDO_CROMO)}');
       background-size: cover;
       background-position: center;
-      border: 4px solid #a7f3d0;
+      border: 4px solid ${colorBorde};
       border-radius: 18px;
-      padding: 20px;
-      min-height: 290px;
+      padding: 22px 18px;
+      min-height: 300px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
+      gap: 16px;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.5);
     ">
       <div style="text-align:center;">
-        <div style="font-size:1.35rem;font-weight:800;color:#ecfdf5;">${escapeHtml(jugador.nombre)}</div>
-        <div style="font-size:1.1rem;font-weight:700;color:#a7f3d0;margin-top:2px;">${escapeHtml(textoPuntos)}</div>
+        <div style="font-size:1.45rem;font-weight:800;color:#ecfdf5;text-shadow:0 2px 6px rgba(0,0,0,0.75);">
+          ${escapeHtml(jugador.nombre)}
+        </div>
+        <div style="font-size:1.15rem;font-weight:800;color:#a7f3d0;margin-top:4px;text-shadow:0 2px 6px rgba(0,0,0,0.75);">
+          ${escapeHtml(textoPuntos)}
+        </div>
       </div>
 
       <img src="${escapeAttr(jugador.gif)}" alt="${escapeAttr(jugador.nombre)}"
-        style="max-width:190px;max-height:150px;width:auto;height:auto;display:block;" />
-
-      <div>
-        <label for="${idGifInput}" style="display:inline-block;padding:5px 12px;border-radius:999px;background:rgba(167,243,208,0.2);border:1px solid #a7f3d0;color:#ecfdf5;font-size:0.78rem;font-weight:600;cursor:pointer;">
-          Cambiar GIF
-        </label>
-        <input id="${idGifInput}" type="file" accept="image/gif,image/*"
-          onchange="cargarImagenArchivo('gif', '${claveJugador}', this)"
-          style="display:none;" />
-      </div>
+        style="max-width:195px;max-height:165px;width:auto;height:auto;display:block;" />
     </div>
   `;
-}
-
-function cargarImagenArchivo(tipo, claveJugador, inputArchivo) {
-  const archivo = inputArchivo.files && inputArchivo.files[0];
-  if (!archivo) return;
-
-  const lector = new FileReader();
-  lector.onload = function (evento) {
-    if (typeof evento.target?.result === "string") {
-      if (tipo === "fondo") {
-        estado301.fondoCromo = evento.target.result;
-      } else if (tipo === "gif" && claveJugador) {
-        estado301[claveJugador].gif = evento.target.result;
-      }
-      guardarEstado();
-      renderizarVista301(document.getElementById("zona-dinamica"));
-    }
-  };
-  lector.readAsDataURL(archivo);
 }
 
 function recuentoDardosHTML() {
@@ -195,11 +176,67 @@ function recuentoDardosHTML() {
   }).join("");
 
   return `
-    <div style="background:rgba(15,23,22,0.82);border:1px solid rgba(167,243,208,0.25);border-radius:12px;overflow:hidden;">
+    <div style="background:rgba(15,23,22,0.82);border:1px solid rgba(167,243,208,0.25);border-radius:12px;overflow:hidden;margin-bottom:16px;">
       <table style="width:100%;border-collapse:collapse;font-size:0.95rem;">
         <thead>
           <tr style="background:rgba(167,243,208,0.16);color:#a7f3d0;text-align:left;">
-            <th style="padding:9px 12px;">Opción / Dardo</th>
+            <th style="padding:9px 12px;">Dardo</th>
+            <th style="padding:9px 12px;">${escapeHtml(estado301.j1.nombre)}</th>
+            <th style="padding:9px 12px;">${escapeHtml(estado301.j2.nombre)}</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${filas}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function recuentoPorDiaHTML() {
+  const porDia = {};
+
+  for (const item of estado301.registro) {
+    const fecha = item.fecha || obtenerFechaHoy();
+    if (!porDia[fecha]) {
+      porDia[fecha] = { j1: 0, j2: 0 };
+    }
+    if (item.jugadorKey === "j1") {
+      porDia[fecha].j1 += Number(item.puntos || 0);
+    } else if (item.jugadorKey === "j2") {
+      porDia[fecha].j2 += Number(item.puntos || 0);
+    }
+  }
+
+  const fechasOrdenadas = Object.keys(porDia).sort().reverse();
+
+  const filas = fechasOrdenadas.length
+    ? fechasOrdenadas
+        .map(
+          (fecha) => `
+        <tr>
+          <td style="padding:8px 12px;border-bottom:1px solid rgba(167,243,208,0.14);font-weight:600;color:#ecfdf5;">${escapeHtml(fecha)}</td>
+          <td style="padding:8px 12px;border-bottom:1px solid rgba(167,243,208,0.14);color:#a7f3d0;font-weight:700;">${porDia[fecha].j1} pts</td>
+          <td style="padding:8px 12px;border-bottom:1px solid rgba(167,243,208,0.14);color:#6ee7b7;font-weight:700;">${porDia[fecha].j2} pts</td>
+        </tr>
+      `
+        )
+        .join("")
+    : `
+      <tr>
+        <td colspan="3" style="padding:12px;text-align:center;color:#a7f3d0;">Todavía no hay puntos registrados por día.</td>
+      </tr>
+    `;
+
+  return `
+    <div style="background:rgba(15,23,22,0.82);border:1px solid rgba(167,243,208,0.25);border-radius:12px;overflow:hidden;">
+      <div style="padding:10px 12px 6px 12px;font-size:0.95rem;font-weight:700;color:#a7f3d0;">
+        Total de puntos por jugador cada día
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:0.95rem;">
+        <thead>
+          <tr style="background:rgba(167,243,208,0.16);color:#a7f3d0;text-align:left;">
+            <th style="padding:9px 12px;">Día</th>
             <th style="padding:9px 12px;">${escapeHtml(estado301.j1.nombre)}</th>
             <th style="padding:9px 12px;">${escapeHtml(estado301.j2.nombre)}</th>
           </tr>
@@ -224,23 +261,16 @@ function renderizarVista301(contenedor) {
 
   contenedor.innerHTML = `
     <div style="margin-top:16px;text-align:left;">
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px;margin-bottom:12px;">
-        ${cromoLimpioHTML("j1", estado301.j1)}
-        ${cromoLimpioHTML("j2", estado301.j2)}
-      </div>
-
-      <div style="margin-bottom:18px;text-align:right;">
-        <label for="input-fondo-cromo" style="display:inline-block;padding:6px 12px;border-radius:8px;border:1px solid rgba(167,243,208,0.45);background:rgba(167,243,208,0.14);color:#a7f3d0;font-size:0.82rem;font-weight:600;cursor:pointer;">
-          Elegir imagen de fondo de los cromos
-        </label>
-        <input id="input-fondo-cromo" type="file" accept="image/*"
-          onchange="cargarImagenArchivo('fondo', null, this)"
-          style="display:none;" />
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px;margin-bottom:18px;">
+        ${cromoJugadorHTML(estado301.j1, "#a7f3d0")}
+        ${cromoJugadorHTML(estado301.j2, "#6ee7b7")}
       </div>
 
       <div style="background:rgba(15,23,22,0.82);border:1px solid rgba(167,243,208,0.25);border-radius:12px;padding:14px;margin-bottom:16px;">
         <h3 style="margin:0 0 10px 0;font-size:1rem;color:#a7f3d0;">Añadir puntuación manual</h3>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <input id="inp-fecha" type="date" value="${escapeAttr(obtenerFechaHoy())}"
+            style="padding:8px 10px;border-radius:8px;border:1px solid rgba(167,243,208,0.35);background:#0b1312;color:#ecfdf5;" />
           <select id="sel-jugador" style="padding:8px 10px;border-radius:8px;border:1px solid rgba(167,243,208,0.35);background:#0b1312;color:#ecfdf5;">
             ${opcionesJugador}
           </select>
@@ -262,11 +292,14 @@ function renderizarVista301(contenedor) {
       </div>
 
       ${recuentoDardosHTML()}
+      ${recuentoPorDiaHTML()}
     </div>
   `;
 }
 
 function anadirPuntosManual() {
+  const fechaInput = document.getElementById("inp-fecha").value;
+  const fecha = fechaInput || obtenerFechaHoy();
   const jugadorKey = document.getElementById("sel-jugador").value;
   const categoria = document.getElementById("sel-categoria").value;
   const inputPuntos = document.getElementById("inp-puntos");
@@ -282,6 +315,7 @@ function anadirPuntosManual() {
     Number(estado301[jugadorKey].categorias[categoria] || 0) + puntos;
 
   estado301.registro.push({
+    fecha,
     jugadorKey,
     jugadorNombre: estado301[jugadorKey].nombre,
     categoria,
@@ -291,7 +325,7 @@ function anadirPuntosManual() {
   guardarEstado();
   renderizarVista301(document.getElementById("zona-dinamica"));
   document.getElementById("mensaje-301").textContent =
-    `Añadidos ${puntos} puntos en ${categoria} para ${estado301[jugadorKey].nombre}.`;
+    `Añadidos ${puntos} puntos (${fecha}) en ${categoria} para ${estado301[jugadorKey].nombre}.`;
 }
 
 function reiniciarDatos301() {
