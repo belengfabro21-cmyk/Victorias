@@ -31,18 +31,58 @@ const apartados = {
 
 const ESTILOS_JUEGO_EXTRA = {
   juego2: {
-    fondo: "linear-gradient(135deg, rgba(217, 246, 232, 0.85), rgba(249, 222, 238, 0.85))",
-    borde: "#e5a9cb",
-    acento: "#573a6b"
+    fondo: "linear-gradient(135deg, rgba(216, 248, 232, 0.9), rgba(252, 218, 238, 0.9))",
+    borde: "#ef9ec9",
+    acento: "#5b326e"
   },
   juego3: {
-    fondo: "linear-gradient(135deg, rgba(235, 224, 250, 0.85), rgba(217, 246, 232, 0.85))",
-    borde: "#b89ce0",
-    acento: "#2b5949"
+    fondo: "linear-gradient(135deg, rgba(235, 222, 252, 0.9), rgba(216, 248, 232, 0.9))",
+    borde: "#bc96e6",
+    acento: "#285c4a"
   }
 };
 
-const STORAGE_KEY = "victorias_301_cromo_vertical_pastel_v1";
+const STORAGE_KEY = "victorias_301_cromo_vertical_pastel_girly_v2";
+
+function lanzarDestello(x, y) {
+  const simbolos = ["✦", "✧", "⋆", "♡", "✿", "❀"];
+  const colores = ["#ec4899", "#a855f7", "#10b981", "#f472b6", "#c084fc"];
+
+  const onda = document.createElement("span");
+  onda.className = "destello-onda";
+  onda.style.left = `${x}px`;
+  onda.style.top = `${y}px`;
+  document.body.appendChild(onda);
+  setTimeout(() => onda.remove(), 560);
+
+  for (let i = 0; i < 7; i++) {
+    const angulo = (Math.PI * 2 * i) / 7 + (Math.random() * 0.4 - 0.2);
+    const distancia = 28 + Math.random() * 28;
+    const dx = `${Math.cos(angulo) * distancia}px`;
+    const dy = `${Math.sin(angulo) * distancia}px`;
+
+    const spark = document.createElement("span");
+    spark.className = "destello-particula";
+    spark.textContent = simbolos[i % simbolos.length];
+    spark.style.left = `${x}px`;
+    spark.style.top = `${y}px`;
+    spark.style.color = colores[i % colores.length];
+    spark.style.setProperty("--dx", dx);
+    spark.style.setProperty("--dy", dy);
+    document.body.appendChild(spark);
+
+    setTimeout(() => spark.remove(), 800);
+  }
+}
+
+document.addEventListener("click", (evento) => {
+  const objetivo = evento.target.closest("button, .item-menu");
+  if (objetivo) {
+    const x = evento.clientX || objetivo.getBoundingClientRect().left + 20;
+    const y = evento.clientY || objetivo.getBoundingClientRect().top + 14;
+    lanzarDestello(x, y);
+  }
+});
 
 function formatearFechaISO(fechaObj) {
   const anio = fechaObj.getFullYear();
@@ -144,13 +184,14 @@ function renderizarJuegoSecundario(clave, contenedor) {
     <div style="
       margin-top: 18px;
       padding: 18px;
-      border-radius: 18px;
+      border-radius: 20px;
       background: ${estilo.fondo};
       border: 2px solid ${estilo.borde};
       color: ${estilo.acento};
-      font-weight: 600;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(176, 138, 199, 0.16);
     ">
-      ✿ Espacio preparado en tonos menta, rosa y morado pastel ✿
+      ✿ Espacio preparado en tonos menta, rosa y morado pastel ✦
     </div>
   `;
 }
@@ -189,30 +230,30 @@ function cromoVerticalHTML(jugador, colorBorde, haloPastel) {
       max-width: 245px;
       aspect-ratio: 2 / 3;
       margin: 0 auto;
-      background-image: linear-gradient(rgba(232, 248, 240, 0.25), rgba(244, 224, 248, 0.35)), url('${escapeAttr(RUTA_FONDO_CROMO)}');
+      background-image: linear-gradient(rgba(232, 250, 241, 0.25), rgba(250, 224, 246, 0.35)), url('${escapeAttr(RUTA_FONDO_CROMO)}');
       background-size: cover;
       background-position: center;
       border: 4px solid ${colorBorde};
       outline: 2px solid ${haloPastel};
-      border-radius: 24px;
+      border-radius: 26px;
       padding: 18px 14px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      box-shadow: 0 14px 28px rgba(145, 122, 173, 0.24), 0 0 18px ${haloPastel};
+      box-shadow: 0 14px 28px rgba(158, 122, 184, 0.24), 0 0 18px ${haloPastel};
     ">
-      <div style="text-align:center;background:rgba(255, 250, 254, 0.84);padding:8px 14px;border-radius:16px;border:1.5px solid ${colorBorde};box-shadow:0 4px 12px rgba(120,96,148,0.12);">
-        <div style="font-size:1.38rem;font-weight:800;color:#4a315e;">
+      <div style="text-align:center;background:rgba(255, 250, 254, 0.88);padding:8px 14px;border-radius:18px;border:1.5px solid ${colorBorde};box-shadow:0 4px 12px rgba(145,110,170,0.14);">
+        <div style="font-size:1.38rem;font-weight:800;color:#542d69;">
           ✦ ${escapeHtml(jugador.nombre)} ✦
         </div>
-        <div style="font-size:1.1rem;font-weight:800;color:#276752;margin-top:2px;">
+        <div style="font-size:1.1rem;font-weight:800;color:#236952;margin-top:2px;">
           ${escapeHtml(textoPuntos)}
         </div>
       </div>
 
       <img src="${escapeAttr(jugador.gif)}" alt="${escapeAttr(jugador.nombre)}"
-        style="max-width:175px;max-height:195px;width:auto;height:auto;display:block;margin:auto 0;filter:drop-shadow(0 6px 10px rgba(74,49,94,0.22));" />
+        style="max-width:175px;max-height:195px;width:auto;height:auto;display:block;margin:auto 0;filter:drop-shadow(0 6px 10px rgba(84,45,105,0.22));" />
     </div>
   `;
 }
@@ -223,18 +264,18 @@ function recuentoDardosHTML() {
     const p2 = Number(estado301.j2.categorias[cat] || 0);
     return `
       <tr>
-        <td style="padding:9px 14px;border-bottom:1px solid rgba(186,162,218,0.28);font-weight:700;color:#3d2b4d;">♡ ${escapeHtml(cat)}</td>
-        <td style="padding:9px 14px;border-bottom:1px solid rgba(186,162,218,0.28);color:#23644e;font-weight:800;">${p1}</td>
-        <td style="padding:9px 14px;border-bottom:1px solid rgba(186,162,218,0.28);color:#8b3d6b;font-weight:800;">${p2}</td>
+        <td style="padding:9px 14px;border-bottom:1px solid rgba(204,164,222,0.32);font-weight:700;color:#472959;">♡ ${escapeHtml(cat)}</td>
+        <td style="padding:9px 14px;border-bottom:1px solid rgba(204,164,222,0.32);color:#216850;font-weight:800;">${p1}</td>
+        <td style="padding:9px 14px;border-bottom:1px solid rgba(204,164,222,0.32);color:#9d3673;font-weight:800;">${p2}</td>
       </tr>
     `;
   }).join("");
 
   return `
-    <div style="background:linear-gradient(135deg,rgba(232,250,241,0.88),rgba(248,232,252,0.88));border:2px solid rgba(186,162,218,0.45);border-radius:20px;overflow:hidden;margin-bottom:18px;box-shadow:0 8px 20px rgba(145,122,173,0.14);">
+    <div style="background:linear-gradient(135deg,rgba(232,251,242,0.9),rgba(251,230,248,0.9));border:2px solid rgba(214,168,224,0.55);border-radius:22px;overflow:hidden;margin-bottom:18px;box-shadow:0 8px 20px rgba(158,122,184,0.16);">
       <table style="width:100%;border-collapse:collapse;font-size:0.95rem;">
         <thead>
-          <tr style="background:linear-gradient(90deg,rgba(167,243,208,0.65),rgba(251,207,232,0.65),rgba(221,214,254,0.65));color:#3b264d;text-align:left;">
+          <tr style="background:linear-gradient(90deg,rgba(167,243,208,0.7),rgba(251,207,232,0.72),rgba(221,214,254,0.72));color:#432554;text-align:left;">
             <th style="padding:10px 14px;">Opción / Dardo</th>
             <th style="padding:10px 14px;">${escapeHtml(estado301.j1.nombre)}</th>
             <th style="padding:10px 14px;">${escapeHtml(estado301.j2.nombre)}</th>
@@ -270,29 +311,29 @@ function registroDiasHTML() {
         .map(
           (fecha) => `
         <tr>
-          <td style="padding:9px 14px;border-bottom:1px solid rgba(186,162,218,0.28);font-weight:700;color:#3d2b4d;">✿ ${escapeHtml(etiquetaDia(fecha))}</td>
-          <td style="padding:9px 14px;border-bottom:1px solid rgba(186,162,218,0.28);color:#23644e;font-weight:800;">${porDia[fecha].j1} ${porDia[fecha].j1 === 1 ? "punto" : "puntos"}</td>
-          <td style="padding:9px 14px;border-bottom:1px solid rgba(186,162,218,0.28);color:#8b3d6b;font-weight:800;">${porDia[fecha].j2} ${porDia[fecha].j2 === 1 ? "punto" : "puntos"}</td>
+          <td style="padding:9px 14px;border-bottom:1px solid rgba(204,164,222,0.32);font-weight:700;color:#472959;">✿ ${escapeHtml(etiquetaDia(fecha))}</td>
+          <td style="padding:9px 14px;border-bottom:1px solid rgba(204,164,222,0.32);color:#216850;font-weight:800;">${porDia[fecha].j1} ${porDia[fecha].j1 === 1 ? "punto" : "puntos"}</td>
+          <td style="padding:9px 14px;border-bottom:1px solid rgba(204,164,222,0.32);color:#9d3673;font-weight:800;">${porDia[fecha].j2} ${porDia[fecha].j2 === 1 ? "punto" : "puntos"}</td>
         </tr>
       `
         )
         .join("")
     : `
       <tr>
-        <td colspan="3" style="padding:14px;text-align:center;color:#574269;">Aún no hay puntos anotados por día.</td>
+        <td colspan="3" style="padding:14px;text-align:center;color:#5a3c70;">Aún no hay puntos anotados por día.</td>
       </tr>
     `;
 
   return `
-    <div style="background:linear-gradient(135deg,rgba(248,232,252,0.88),rgba(232,250,241,0.88));border:2px solid rgba(235,169,203,0.55);border-radius:20px;padding:16px;box-shadow:0 8px 20px rgba(145,122,173,0.14);">
-      <h3 style="margin:0 0 6px 0;font-size:1.05rem;color:#55356b;">✦ Total puntos hoy, ayer y por día</h3>
-      <p style="margin:0 0 12px 0;font-size:0.88rem;color:#463554;">
+    <div style="background:linear-gradient(135deg,rgba(251,230,248,0.9),rgba(232,251,242,0.9));border:2px solid rgba(242,167,208,0.65);border-radius:22px;padding:16px;box-shadow:0 8px 20px rgba(158,122,184,0.16);">
+      <h3 style="margin:0 0 6px 0;font-size:1.05rem;color:#5c3170;">✦ Total puntos hoy, ayer y por día</h3>
+      <p style="margin:0 0 12px 0;font-size:0.88rem;color:#4b335c;">
         Registro de los puntos totales de cada jugador en <strong>Hoy</strong>, <strong>Ayer</strong> y cada <strong>Día</strong> anotado.
       </p>
       <div style="overflow-x:auto;">
         <table style="width:100%;border-collapse:collapse;font-size:0.95rem;">
           <thead>
-            <tr style="background:linear-gradient(90deg,rgba(221,214,254,0.7),rgba(251,207,232,0.7),rgba(167,243,208,0.7));color:#3b264d;text-align:left;">
+            <tr style="background:linear-gradient(90deg,rgba(221,214,254,0.75),rgba(251,207,232,0.75),rgba(167,243,208,0.75));color:#432554;text-align:left;">
               <th style="padding:10px 14px;">Día</th>
               <th style="padding:10px 14px;">${escapeHtml(estado301.j1.nombre)}</th>
               <th style="padding:10px 14px;">${escapeHtml(estado301.j2.nombre)}</th>
@@ -320,33 +361,29 @@ function renderizarVista301(contenedor) {
   contenedor.innerHTML = `
     <div style="margin-top:18px;text-align:left;">
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px;margin-bottom:22px;">
-        ${cromoVerticalHTML(estado301.j1, "#9be3c2", "rgba(155, 227, 194, 0.55)")}
-        ${cromoVerticalHTML(estado301.j2, "#f3b8d8", "rgba(243, 184, 216, 0.55)")}
+        ${cromoVerticalHTML(estado301.j1, "#95e2be", "rgba(149, 226, 190, 0.6)")}
+        ${cromoVerticalHTML(estado301.j2, "#f5b5d8", "rgba(245, 181, 216, 0.6)")}
       </div>
 
-      <div style="background:linear-gradient(135deg,rgba(234,226,251,0.88),rgba(232,250,241,0.88));border:2px solid rgba(186,162,218,0.5);border-radius:20px;padding:16px;margin-bottom:18px;box-shadow:0 8px 20px rgba(145,122,173,0.14);">
-        <h3 style="margin:0 0 12px 0;font-size:1.05rem;color:#55356b;">♡ Añadir puntuación manual</h3>
+      <div style="background:linear-gradient(135deg,rgba(235,224,252,0.9),rgba(232,251,242,0.9));border:2px solid rgba(214,168,224,0.55);border-radius:22px;padding:16px;margin-bottom:18px;box-shadow:0 8px 20px rgba(158,122,184,0.16);">
+        <h3 style="margin:0 0 12px 0;font-size:1.05rem;color:#5c3170;">♡ Añadir puntuación manual</h3>
         <div style="display:flex;flex-wrap:wrap;gap:9px;align-items:center;">
           <input id="inp-fecha" type="date" value="${escapeAttr(obtenerFechaHoy())}"
-            style="padding:8px 11px;border-radius:12px;border:1.5px solid #c3ace0;background:#ffffff;color:#382647;" />
-          <select id="sel-jugador" style="padding:8px 11px;border-radius:12px;border:1.5px solid #c3ace0;background:#ffffff;color:#382647;">
+            style="padding:8px 11px;border-radius:14px;border:1.5px solid #cfa8e6;background:#ffffff;color:#3d2452;" />
+          <select id="sel-jugador" style="padding:8px 11px;border-radius:14px;border:1.5px solid #cfa8e6;background:#ffffff;color:#3d2452;">
             ${opcionesJugador}
           </select>
-          <select id="sel-categoria" style="padding:8px 11px;border-radius:12px;border:1.5px solid #c3ace0;background:#ffffff;color:#382647;">
+          <select id="sel-categoria" style="padding:8px 11px;border-radius:14px;border:1.5px solid #cfa8e6;background:#ffffff;color:#3d2452;">
             ${opcionesCategoria}
           </select>
           <input id="inp-puntos" type="number" step="any" placeholder="Puntos"
-            style="width:110px;padding:8px 11px;border-radius:12px;border:1.5px solid #c3ace0;background:#ffffff;color:#382647;" />
-          <button onclick="anadirPuntosManual()"
-            style="padding:9px 16px;border-radius:12px;border:1.5px solid #b494dc;background:linear-gradient(135deg,#b8ebd2 0%,#f7c8e0 55%,#d6c5f7 100%);color:#2a1d36;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(168,141,204,0.25);">
-            Guardar puntos
-          </button>
-          <button onclick="reiniciarDatos301()"
-            style="padding:8px 13px;border-radius:12px;border:1.5px solid #e5a9cb;background:rgba(255,255,255,0.75);color:#7d3660;font-weight:700;cursor:pointer;margin-left:auto;">
-            Reiniciar
+            style="width:110px;padding:8px 11px;border-radius:14px;border:1.5px solid #cfa8e6;background:#ffffff;color:#3d2452;" />
+          <button class="btn-destello" onclick="anadirPuntosManual()"
+            style="padding:9px 18px;border-radius:14px;border:1.5px solid #c292e6;background:linear-gradient(135deg,#b8f0d4 0%,#f9c4e0 55%,#d9c5fa 100%);color:#2e193d;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(186,136,214,0.3);">
+            ✦ Guardar puntos
           </button>
         </div>
-        <p id="mensaje-301" style="margin:10px 0 0 0;min-height:18px;font-size:0.88rem;font-weight:700;color:#2b6853;"></p>
+        <p id="mensaje-301" style="margin:10px 0 0 0;min-height:18px;font-size:0.88rem;font-weight:700;color:#276b54;"></p>
       </div>
 
       ${recuentoDardosHTML()}
@@ -383,13 +420,7 @@ function anadirPuntosManual() {
   guardarEstado();
   renderizarVista301(document.getElementById("zona-dinamica"));
   document.getElementById("mensaje-301").textContent =
-    `Añadidos ${puntos} puntos (${etiquetaDia(fecha)}) en ${categoria} para ${estado301[jugadorKey].nombre}.`;
-}
-
-function reiniciarDatos301() {
-  estado301 = crearEstadoInicial();
-  guardarEstado();
-  renderizarVista301(document.getElementById("zona-dinamica"));
+    `✦ Añadidos ${puntos} puntos (${etiquetaDia(fecha)}) en ${categoria} para ${estado301[jugadorKey].nombre}.`;
 }
 
 function escapeHtml(texto) {
