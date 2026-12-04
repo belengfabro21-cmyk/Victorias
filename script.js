@@ -3,16 +3,16 @@ const apartados = {
     titulo: "Bienvenido",
     descripcion: "Elige un apartado en el menú de la izquierda para empezar."
   },
-  juego1: {
-    titulo: "Juego 1",
+  301: {
+    titulo: "301",
     descripcion: "Aquí irá el contenido o las reglas de tu primer juego."
   },
-  juego2: {
-    titulo: "Juego 2",
+  pop: {
+    titulo: "pop",
     descripcion: "Aquí irá el contenido o las reglas de tu segundo juego."
   },
-  juego3: {
-    titulo: "Juego 3",
+  atrapalarespuesta: {
+    titulo: "atrapa la respuesta",
     descripcion: "Aquí irá el contenido o las reglas de tu tercer juego."
   }
 };
