@@ -6,6 +6,7 @@ const CATEGORIAS = [
   "Dardo cinco"
 ];
 
+const PUNTOS_INICIALES_301 = 301;
 const RUTA_FONDO_CROMO = "./fondo-cromo.jpg";
 const GIF_JUGADOR_1 = "./ale.gif";
 const GIF_JUGADOR_2 = "./belen.gif";
@@ -13,7 +14,7 @@ const GIF_JUGADOR_2 = "./belen.gif";
 const apartados = {
   inicio: {
     titulo: "✦ Bienvenida ✦",
-    descripcion: "Elige un apartado en el menú de la izquierda para empezar a jugar y sumar puntos."
+    descripcion: "Elige un apartado en el menú de la izquierda para empezar a jugar y restar puntos en 301."
   },
   juego1: {
     titulo: "301",
@@ -42,7 +43,7 @@ const ESTILOS_JUEGO_EXTRA = {
   }
 };
 
-const STORAGE_KEY = "victorias_301_cromo_vertical_pastel_estampado_v3";
+const STORAGE_KEY = "victorias_301_cuenta_atras_pastel_v4";
 
 function lanzarDestello(x, y) {
   const simbolos = ["✦", "✧", "⋆", "♡", "✿", "❀"];
@@ -50,22 +51,19 @@ function lanzarDestello(x, y) {
 
   const onda = document.createElement("span");
   onda.className = "destello-onda";
-  onda.style.left = `${x}px`;
-  onda.style.top = `${y}px`;
+  onda.style.left = `${x}px`; onda.style.top = `${y}px`;
   document.body.appendChild(onda);
   setTimeout(() => onda.remove(), 560);
 
   for (let i = 0; i < 7; i++) {
     const angulo = (Math.PI * 2 * i) / 7 + (Math.random() * 0.4 - 0.2);
     const distancia = 28 + Math.random() * 28;
-    const dx = `${Math.cos(angulo) * distancia}px`;
-    const dy = `${Math.sin(angulo) * distancia}px`;
+    const dx = `${Math.cos(angulo) * distancia}px`; const dy = `${Math.sin(angulo) * distancia}px`;
 
     const spark = document.createElement("span");
     spark.className = "destello-particula";
     spark.textContent = simbolos[i % simbolos.length];
-    spark.style.left = `${x}px`;
-    spark.style.top = `${y}px`;
+    spark.style.left = `${x}px`; spark.style.top = `${y}px`;
     spark.style.color = colores[i % colores.length];
     spark.style.setProperty("--dx", dx);
     spark.style.setProperty("--dy", dy);
@@ -88,25 +86,8 @@ function formatearFechaISO(fechaObj) {
   const anio = fechaObj.getFullYear();
   const mes = String(fechaObj.getMonth() + 1).padStart(2, "0");
   const dia = String(fechaObj.getDate()).padStart(2, "0");
-  return `${anio}-${mes}-${dia}`;
-}
-
-function obtenerFechaHoy() {
-  return formatearFechaISO(new Date());
-}
-
-function obtenerFechaAyer() {
-  const ayer = new Date();
-  ayer.setDate(ayer.getDate() - 1);
-  return formatearFechaISO(ayer);
-}
-
-function etiquetaDia(fechaISO) {
-  const hoy = obtenerFechaHoy();
-  const ayer = obtenerFechaAyer();
-  if (fechaISO === hoy) return `Hoy (${fechaISO})`;
-  if (fechaISO === ayer) return `Ayer (${fechaISO})`;
-  return `Día ${fechaISO}`;
+  return `${anio}-${mes}-${dia}`; }  function obtenerFechaHoy() { return formatearFechaISO(new Date()); }  function obtenerFechaAyer() { const ayer = new Date(); ayer.setDate(ayer.getDate() - 1); return formatearFechaISO(ayer); }  function etiquetaDia(fechaISO) { const hoy = obtenerFechaHoy(); const ayer = obtenerFechaAyer(); if (fechaISO === hoy) return `Hoy (${fechaISO})`;
+  if (fechaISO === ayer) return `Ayer (${fechaISO})`; return `Día ${fechaISO}`;
 }
 
 function crearEstadoInicial() {
@@ -166,11 +147,20 @@ function guardarEstado() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(estado301));
 }
 
-function sumaTotalJugador(jugador) {
+function sumaPuntosHechos(jugador) {
   return Object.values(jugador.categorias).reduce(
     (acc, val) => acc + Number(val || 0),
     0
   );
+}
+
+function puntosRestantesJugador(jugador) {
+  const restantes = PUNTOS_INICIALES_301 - sumaPuntosHechos(jugador);
+  return restantes < 0 ? 0 : restantes;
+}
+
+function formatoPuntos(num) {
+  return `${num}${num === 1 ? "punto" : "puntos"}`;
 }
 
 function renderizarJuegoSecundario(clave, contenedor) {
@@ -221,8 +211,8 @@ function cambiarApartado(clave, botonPulsado) {
 }
 
 function cromoVerticalHTML(jugador, colorBorde, haloPastel) {
-  const total = sumaTotalJugador(jugador);
-  const textoPuntos = `${total} ${total === 1 ? "punto" : "puntos"}`;
+  const restantes = puntosRestantesJugador(jugador);
+  const textoMarcador = `Quedan ${formatoPuntos(restantes)}`;
 
   return `
     <div data-cromo="vertical" style="
@@ -247,7 +237,7 @@ function cromoVerticalHTML(jugador, colorBorde, haloPastel) {
       <img src="${escapeAttr(jugador.gif)}" alt="${escapeAttr(jugador.nombre)}"
         style="
           position: absolute;
-          top: 10.5%;
+          top: 23.5%;
           left: 50%;
           transform: translateX(-50%);
           width: 73%;
@@ -270,8 +260,8 @@ function cromoVerticalHTML(jugador, colorBorde, haloPastel) {
         <div style="font-size:1.15rem;font-weight:800;color:#4e2b63;line-height:1.15;">
           ✦ ${escapeHtml(jugador.nombre)} ✦
         </div>
-        <div style="font-size:0.98rem;font-weight:800;color:#21644e;margin-top:2px;line-height:1.15;">
-          ${escapeHtml(textoPuntos)}
+        <div style="font-size:0.96rem;font-weight:800;color:#21644e;margin-top:2px;line-height:1.15;">
+          ${escapeHtml(textoMarcador)}
         </div>
       </div>
     </div>
@@ -279,34 +269,54 @@ function cromoVerticalHTML(jugador, colorBorde, haloPastel) {
 }
 
 function recuentoDardosHTML() {
+  let acumuladoJ1 = 0;
+  let acumuladoJ2 = 0;
+
   const filas = CATEGORIAS.map((cat) => {
     const p1 = Number(estado301.j1.categorias[cat] || 0);
     const p2 = Number(estado301.j2.categorias[cat] || 0);
+    acumuladoJ1 += p1;
+    acumuladoJ2 += p2;
+
+    const quedan1 = Math.max(0, PUNTOS_INICIALES_301 - acumuladoJ1);
+    const quedan2 = Math.max(0, PUNTOS_INICIALES_301 - acumuladoJ2);
+
     return `
       <tr>
         <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);font-weight:700;color:#452757;">♡ ${escapeHtml(cat)}</td>
-        <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);color:#20634c;font-weight:800;">${p1}</td>
-        <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);color:#94346c;font-weight:800;">${p2}</td>
+        <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);color:#20634c;font-weight:800;">
+          ${escapeHtml(formatoPuntos(p1))} <span style="font-weight:700;color:#463257;">· Le quedan ${escapeHtml(formatoPuntos(quedan1))}</span>
+        </td>
+        <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);color:#94346c;font-weight:800;">
+          ${escapeHtml(formatoPuntos(p2))} <span style="font-weight:700;color:#463257;">· Le quedan ${escapeHtml(formatoPuntos(quedan2))}</span>
+        </td>
       </tr>
     `;
   }).join("");
 
   return `
     <div style="background:linear-gradient(135deg,rgba(220,244,232,0.9),rgba(245,222,242,0.9));border:2px solid rgba(184,148,206,0.48);border-radius:22px;overflow:hidden;margin-bottom:18px;box-shadow:0 8px 20px rgba(136,106,162,0.14);">
-      <table style="width:100%;border-collapse:collapse;font-size:0.95rem;">
-        <thead>
-          <tr style="background:linear-gradient(90deg,rgba(166,226,198,0.68),rgba(240,184,214,0.7),rgba(203,183,242,0.7));color:#402252;text-align:left;">
-            <th style="padding:10px 14px;">Dardo</th>
-            <th style="padding:10px 14px;">${escapeHtml(estado301.j1.nombre)}</th>
-            <th style="padding:10px 14px;">${escapeHtml(estado301.j2.nombre)}</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${filas}
-        </tbody>
-      </table>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:0.95rem;">
+          <thead>
+            <tr style="background:linear-gradient(90deg,rgba(166,226,198,0.68),rgba(240,184,214,0.7),rgba(203,183,242,0.7));color:#402252;text-align:left;">
+              <th style="padding:10px 14px;">Dardo</th>
+              <th style="padding:10px 14px;">${escapeHtml(estado301.j1.nombre)}</th>
+              <th style="padding:10px 14px;">${escapeHtml(estado301.j2.nombre)}</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${filas}
+          </tbody>
+        </table>
+      </div>
     </div>
   `;
+}
+
+function calcularGanadorDia(ptsJ1, ptsJ2) {
+  if (ptsJ1 < ptsJ2) return `✦ ${estado301.j1.nombre}`; if (ptsJ2 < ptsJ1) return `✦ ${estado301.j2.nombre}`;
+  return "Empate";
 }
 
 function registroDiasHTML() {
@@ -328,19 +338,23 @@ function registroDiasHTML() {
 
   const filas = fechasOrdenadas.length
     ? fechasOrdenadas
-        .map(
-          (fecha) => `
-        <tr>
-          <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);font-weight:700;color:#452757;">✿ ${escapeHtml(etiquetaDia(fecha))}</td>
-          <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);color:#20634c;font-weight:800;">${porDia[fecha].j1} ${porDia[fecha].j1 === 1 ? "punto" : "puntos"}</td>
-          <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);color:#94346c;font-weight:800;">${porDia[fecha].j2} ${porDia[fecha].j2 === 1 ? "punto" : "puntos"}</td>
-        </tr>
-      `
-        )
+        .map((fecha) => {
+          const p1 = porDia[fecha].j1;
+          const p2 = porDia[fecha].j2;
+          const ganador = calcularGanadorDia(p1, p2);
+          return `
+            <tr>
+              <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);font-weight:700;color:#452757;">✿ ${escapeHtml(etiquetaDia(fecha))}</td>
+              <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);color:#20634c;font-weight:800;">${escapeHtml(formatoPuntos(p1))}</td>
+              <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);color:#94346c;font-weight:800;">${escapeHtml(formatoPuntos(p2))}</td>
+              <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);color:#572f6b;font-weight:800;">${escapeHtml(ganador)}</td>
+            </tr>
+          `;
+        })
         .join("")
     : `
       <tr>
-        <td colspan="3" style="padding:14px;text-align:center;color:#56386b;">Aún no hay puntos anotados por día.</td>
+        <td colspan="4" style="padding:14px;text-align:center;color:#56386b;">Aún no hay puntos anotados por día.</td>
       </tr>
     `;
 
@@ -354,6 +368,7 @@ function registroDiasHTML() {
               <th style="padding:10px 14px;">Día</th>
               <th style="padding:10px 14px;">${escapeHtml(estado301.j1.nombre)}</th>
               <th style="padding:10px 14px;">${escapeHtml(estado301.j2.nombre)}</th>
+              <th style="padding:10px 14px;">Ganador</th>
             </tr>
           </thead>
           <tbody>
@@ -386,68 +401,4 @@ function renderizarVista301(contenedor) {
         <h3 style="margin:0 0 12px 0;font-size:1.05rem;color:#572f6b;">♡ Añadir puntuación</h3>
         <div style="display:flex;flex-wrap:wrap;gap:9px;align-items:center;">
           <input id="inp-fecha" type="date" value="${escapeAttr(obtenerFechaHoy())}"
-            style="padding:8px 11px;border-radius:14px;border:1.5px solid #bfa0dc;background:#fcf9fd;color:#3a224f;" />
-          <select id="sel-jugador" style="padding:8px 11px;border-radius:14px;border:1.5px solid #bfa0dc;background:#fcf9fd;color:#3a224f;">
-            ${opcionesJugador}
-          </select>
-          <select id="sel-categoria" style="padding:8px 11px;border-radius:14px;border:1.5px solid #bfa0dc;background:#fcf9fd;color:#3a224f;">
-            ${opcionesCategoria}
-          </select>
-          <input id="inp-puntos" type="number" step="any" placeholder="Puntos"
-            style="width:110px;padding:8px 11px;border-radius:14px;border:1.5px solid #bfa0dc;background:#fcf9fd;color:#3a224f;" />
-          <button class="btn-destello" onclick="anadirPuntosManual()"
-            style="padding:9px 18px;border-radius:14px;border:1.5px solid #b48bd8;background:linear-gradient(135deg,#a8e2c6 0%,#f0b8d6 55%,#cbb7f2 100%);color:#2b163b;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(154,118,178,0.25);">
-            ✦ Guardar puntos
-          </button>
-        </div>
-        <p id="mensaje-301" style="margin:10px 0 0 0;min-height:18px;font-size:0.88rem;font-weight:700;color:#236650;"></p>
-      </div>
-
-      ${recuentoDardosHTML()}
-      ${registroDiasHTML()}
-    </div>
-  `;
-}
-
-function anadirPuntosManual() {
-  const fechaInput = document.getElementById("inp-fecha").value;
-  const fecha = fechaInput || obtenerFechaHoy();
-  const jugadorKey = document.getElementById("sel-jugador").value;
-  const categoria = document.getElementById("sel-categoria").value;
-  const inputPuntos = document.getElementById("inp-puntos");
-  const puntos = Number(inputPuntos.value);
-  const msg = document.getElementById("mensaje-301");
-
-  if (inputPuntos.value === "" || Number.isNaN(puntos)) {
-    msg.textContent = "Escribe una cantidad de puntos válida.";
-    return;
-  }
-
-  estado301[jugadorKey].categorias[categoria] =
-    Number(estado301[jugadorKey].categorias[categoria] || 0) + puntos;
-
-  estado301.registro.push({
-    fecha,
-    jugadorKey,
-    jugadorNombre: estado301[jugadorKey].nombre,
-    categoria,
-    puntos
-  });
-
-  guardarEstado();
-  renderizarVista301(document.getElementById("zona-dinamica"));
-  document.getElementById("mensaje-301").textContent =
-    `✦ Añadidos ${puntos} puntos (${etiquetaDia(fecha)}) en ${categoria} para ${estado301[jugadorKey].nombre}.`;
-}
-
-function escapeHtml(texto) {
-  return String(texto)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-}
-
-function escapeAttr(texto) {
-  return escapeHtml(texto).replaceAll("'", "&#39;");
-}
+            style="padding:8px 11px;border-radius:1
