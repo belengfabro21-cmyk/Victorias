@@ -6,8 +6,8 @@
 
 body {
   font-family: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
-  background-color: #0b1613;
-  color: #f0fdf4;
+  background: linear-gradient(135deg, #e6f7ef 0%, #f9e8f2 52%, #efe8fb 100%);
+  color: #2d2235;
   min-height: 100vh;
 }
 
@@ -17,18 +17,19 @@ body {
 }
 
 .menu-lateral {
-  width: 225px;
-  background: linear-gradient(180deg, #10241f 0%, #0c1916 100%);
+  width: 230px;
+  background: linear-gradient(180deg, #d8f3e5 0%, #f5e1ee 55%, #e6dcf8 100%);
   padding: 22px 18px;
-  border-right: 1px solid rgba(167, 243, 208, 0.24);
+  border-right: 2px solid rgba(196, 173, 226, 0.55);
   flex-shrink: 0;
+  box-shadow: 4px 0 20px rgba(166, 142, 198, 0.14);
 }
 
 .menu-lateral h2 {
-  font-size: 1.25rem;
+  font-size: 1.3rem;
   margin-bottom: 18px;
-  color: #a7f3d0;
-  letter-spacing: 0.5px;
+  color: #4a355b;
+  letter-spacing: 0.4px;
 }
 
 .menu-lateral nav {
@@ -38,29 +39,31 @@ body {
 }
 
 .item-menu {
-  background: rgba(255, 255, 255, 0.02);
-  color: #d1fae5;
-  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.62);
+  color: #3b2d47;
+  border: 1.5px solid rgba(186, 162, 218, 0.45);
   text-align: left;
   padding: 11px 14px;
-  border-radius: 14px;
+  border-radius: 16px;
   font-size: 1rem;
+  font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .item-menu:hover {
-  background-color: rgba(251, 207, 232, 0.12);
-  border-color: rgba(251, 207, 232, 0.35);
-  color: #fdf2f8;
-  transform: translateX(2px);
+  background: rgba(251, 207, 232, 0.75);
+  border-color: #e9a8cc;
+  color: #2c1e38;
+  transform: translateX(3px);
 }
 
 .item-menu.activo {
-  background: linear-gradient(135deg, #a7f3d0 0%, #fbcfe8 160%);
-  color: #064e3b;
-  font-weight: 700;
-  box-shadow: 0 6px 16px rgba(167, 243, 208, 0.25);
+  background: linear-gradient(135deg, #b8ebd2 0%, #f7c8e0 55%, #d6c5f7 100%);
+  color: #261b30;
+  font-weight: 800;
+  border-color: #b794dc;
+  box-shadow: 0 6px 16px rgba(173, 145, 209, 0.28);
 }
 
 .zona-principal {
@@ -70,27 +73,32 @@ body {
   align-items: center;
   padding: 28px;
   background:
-    radial-gradient(circle at top left, rgba(251, 207, 232, 0.11), transparent 45%),
-    radial-gradient(circle at top right, rgba(167, 243, 208, 0.15), transparent 55%),
-    #0b1613;
+    radial-gradient(circle at 15% 15%, rgba(184, 235, 210, 0.55), transparent 45%),
+    radial-gradient(circle at 85% 20%, rgba(247, 200, 224, 0.55), transparent 45%),
+    radial-gradient(circle at 50% 90%, rgba(214, 197, 247, 0.55), transparent 50%);
 }
 
 .tarjeta-contenido {
-  background: rgba(14, 27, 24, 0.9);
-  border: 1px solid rgba(167, 243, 208, 0.3);
-  border-radius: 24px;
-  padding: 28px;
-  max-width: 520px;
+  background: rgba(255, 252, 255, 0.84);
+  backdrop-filter: blur(8px);
+  border: 2px solid rgba(190, 168, 222, 0.55);
+  border-radius: 26px;
+  padding: 30px;
+  max-width: 540px;
   text-align: center;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), 0 0 0 4px rgba(167, 243, 208, 0.05);
+  box-shadow:
+    0 18px 40px rgba(138, 114, 168, 0.18),
+    0 0 0 5px rgba(217, 246, 232, 0.55);
 }
 
 .tarjeta-contenido h1 {
   margin-bottom: 10px;
-  color: #a7f3d0;
+  color: #553b69;
   font-size: 2rem;
 }
 
 .tarjeta-contenido p {
-  color: #d1fae5;
+  color: #463852;
+  font-size: 1rem;
+  line-height: 1.5;
 }
