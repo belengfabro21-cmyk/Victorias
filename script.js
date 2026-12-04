@@ -25,13 +25,14 @@ const apartados = {
   }
 };
 
-const STORAGE_KEY = "victorias_301_pokemon_v1";
+const STORAGE_KEY = "victorias_301_menta_v1";
 
 function crearEstadoInicial() {
   const categoriasBase = () =>
     Object.fromEntries(CATEGORIAS.map((cat) => [cat, 0]));
 
   return {
+    fondoCromo: "./fondo-cromo.png",
     j1: {
       nombre: "Ale",
       gif: "./ale.gif",
@@ -53,22 +54,23 @@ function cargarEstado() {
     const parsed = JSON.parse(guardado);
     const base = crearEstadoInicial();
 
-    const limpiarGif = (valor, respaldo) => {
+    const limpiarRutaLocal = (valor, respaldo) => {
       if (!valor || String(valor).startsWith("http")) return respaldo;
       return String(valor);
     };
 
     return {
+      fondoCromo: limpiarRutaLocal(parsed.fondoCromo, base.fondoCromo),
       j1: {
         ...base.j1,
         nombre: "Ale",
-        gif: limpiarGif(parsed.j1?.gif, base.j1.gif),
+        gif: limpiarRutaLocal(parsed.j1?.gif, base.j1.gif),
         categorias: { ...base.j1.categorias, ...(parsed.j1?.categorias || {}) }
       },
       j2: {
         ...base.j2,
         nombre: "Belén",
-        gif: limpiarGif(parsed.j2?.gif, base.j2.gif),
+        gif: limpiarRutaLocal(parsed.j2?.gif, base.j2.gif),
         categorias: { ...base.j2.categorias, ...(parsed.j2?.categorias || {}) }
       },
       registro: Array.isArray(parsed.registro) ? parsed.registro : []
@@ -84,7 +86,7 @@ function guardarEstado() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(estado301));
   } catch {
-    // Si un GIF base64 supera el límite de almacenamiento local, sigue funcionando en memoria
+    // Si un archivo local pesa mucho para localStorage, sigue activo en la sesión actual
   }
 }
 
@@ -104,7 +106,7 @@ function cambiarApartado(clave, botonPulsado) {
   const zonaDinamica = document.getElementById("zona-dinamica");
 
   if (clave === "juego1") {
-    tarjeta.style.maxWidth = "900px";
+    tarjeta.style.maxWidth = "860px";
     tarjeta.style.width = "100%";
     renderizarVista301(zonaDinamica);
   } else {
@@ -119,62 +121,95 @@ function cambiarApartado(clave, botonPulsado) {
   botonPulsado.classList.add("activo");
 }
 
-function cromoPokemonHTML(claveJugador, jugador, colorMarco, degradadoCabecera) {
+function cromoLimpioHTML(claveJugador, jugador) {
   const total = sumaTotalJugador(jugador);
-  const idInputArchivo = `archivo-gif-${claveJugador}`;
-
-  const filasCategorias = CATEGORIAS.map(
-    (cat) => `
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:rgba(15,23,42,0.65);border:1px solid rgba(255,255,255,0.12);border-radius:8px;font-size:0.9rem;color:#f8fafc;">
-        <span>${escapeHtml(cat)}</span>
-        <strong style="color:#fde047;">${Number(jugador.categorias[cat] || 0)}</strong>
-      </div>
-    `
-  ).join("");
+  const textoPuntos = `${total} ${total === 1 ? "punto" : "puntos"}`;
+  const idGifInput = `input-gif-${claveJugador}`;
 
   return `
-    <div style="background:linear-gradient(155deg,#1e293b 0%,#0f172a 100%);border:6px solid #facc15;box-shadow:0 0 0 3px ${colorMarco},0 14px 28px rgba(0,0,0,0.55);border-radius:18px;padding:14px;position:relative;overflow:hidden;">
-      <div style="background:${degradadoCabecera};border:2px solid #fef08a;border-radius:12px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.4);">
-        <span style="font-weight:900;font-size:1.15rem;color:#0f172a;letter-spacing:0.3px;">${escapeHtml(jugador.nombre)}</span>
-        <span style="background:#0f172a;color:#fde047;font-weight:800;font-size:0.95rem;padding:3px 10px;border-radius:999px;border:1px solid #facc15;">
-          ${total} PTS
-        </span>
+    <div style="
+      background-image: linear-gradient(rgba(10, 22, 19, 0.52), rgba(10, 22, 19, 0.68)), url('${escapeAttr(estado301.fondoCromo)}');
+      background-size: cover;
+      background-position: center;
+      border: 4px solid #a7f3d0;
+      border-radius: 18px;
+      padding: 20px;
+      min-height: 290px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
+    ">
+      <div style="text-align:center;">
+        <div style="font-size:1.35rem;font-weight:800;color:#ecfdf5;">${escapeHtml(jugador.nombre)}</div>
+        <div style="font-size:1.1rem;font-weight:700;color:#a7f3d0;margin-top:2px;">${escapeHtml(textoPuntos)}</div>
       </div>
 
-      <div style="background:linear-gradient(135deg,rgba(250,204,21,0.22),rgba(255,255,255,0.06));border:3px solid #e2e8f0;border-radius:12px;padding:6px;margin-bottom:12px;display:flex;justify-content:center;align-items:center;min-height:175px;overflow:hidden;">
-        <img src="${escapeAttr(jugador.gif)}" alt="${escapeAttr(jugador.nombre)}"
-          style="max-height:165px;width:100%;object-fit:contain;border-radius:8px;display:block;" />
-      </div>
+      <img src="${escapeAttr(jugador.gif)}" alt="${escapeAttr(jugador.nombre)}"
+        style="max-width:190px;max-height:150px;width:auto;height:auto;display:block;" />
 
-      <div style="margin-bottom:12px;text-align:center;">
-        <label for="${idInputArchivo}" style="display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(250,204,21,0.16);border:1px solid #facc15;color:#fef08a;font-size:0.8rem;font-weight:700;cursor:pointer;">
-          Elegir GIF desde el ordenador
+      <div>
+        <label for="${idGifInput}" style="display:inline-block;padding:5px 12px;border-radius:999px;background:rgba(167,243,208,0.2);border:1px solid #a7f3d0;color:#ecfdf5;font-size:0.78rem;font-weight:600;cursor:pointer;">
+          Cambiar GIF
         </label>
-        <input id="${idInputArchivo}" type="file" accept="image/gif,image/*"
-          onchange="cargarGifDesdeOrdenador('${claveJugador}', this)"
+        <input id="${idGifInput}" type="file" accept="image/gif,image/*"
+          onchange="cargarImagenArchivo('gif', '${claveJugador}', this)"
           style="display:none;" />
-      </div>
-
-      <div style="display:grid;grid-template-columns:1fr;gap:6px;">
-        ${filasCategorias}
       </div>
     </div>
   `;
 }
 
-function cargarGifDesdeOrdenador(claveJugador, inputArchivo) {
+function cargarImagenArchivo(tipo, claveJugador, inputArchivo) {
   const archivo = inputArchivo.files && inputArchivo.files[0];
   if (!archivo) return;
 
   const lector = new FileReader();
   lector.onload = function (evento) {
     if (typeof evento.target?.result === "string") {
-      estado301[claveJugador].gif = evento.target.result;
+      if (tipo === "fondo") {
+        estado301.fondoCromo = evento.target.result;
+      } else if (tipo === "gif" && claveJugador) {
+        estado301[claveJugador].gif = evento.target.result;
+      }
       guardarEstado();
       renderizarVista301(document.getElementById("zona-dinamica"));
     }
   };
   lector.readAsDataURL(archivo);
+}
+
+function recuentoDardosHTML() {
+  const filas = CATEGORIAS.map((cat) => {
+    const p1 = Number(estado301.j1.categorias[cat] || 0);
+    const p2 = Number(estado301.j2.categorias[cat] || 0);
+    return `
+      <tr>
+        <td style="padding:8px 12px;border-bottom:1px solid rgba(167,243,208,0.14);font-weight:600;color:#ecfdf5;">${escapeHtml(cat)}</td>
+        <td style="padding:8px 12px;border-bottom:1px solid rgba(167,243,208,0.14);color:#a7f3d0;font-weight:700;">${p1}</td>
+        <td style="padding:8px 12px;border-bottom:1px solid rgba(167,243,208,0.14);color:#6ee7b7;font-weight:700;">${p2}</td>
+      </tr>
+    `;
+  }).join("");
+
+  return `
+    <div style="background:rgba(15,23,22,0.82);border:1px solid rgba(167,243,208,0.25);border-radius:12px;overflow:hidden;">
+      <table style="width:100%;border-collapse:collapse;font-size:0.95rem;">
+        <thead>
+          <tr style="background:rgba(167,243,208,0.16);color:#a7f3d0;text-align:left;">
+            <th style="padding:9px 12px;">Opción / Dardo</th>
+            <th style="padding:9px 12px;">${escapeHtml(estado301.j1.nombre)}</th>
+            <th style="padding:9px 12px;">${escapeHtml(estado301.j2.nombre)}</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${filas}
+        </tbody>
+      </table>
+    </div>
+  `;
 }
 
 function renderizarVista301(contenedor) {
@@ -187,77 +222,46 @@ function renderizarVista301(contenedor) {
     (cat) => `<option value="${escapeAttr(cat)}">${escapeHtml(cat)}</option>`
   ).join("");
 
-  const filasRegistro = estado301.registro
-    .slice()
-    .reverse()
-    .map(
-      (item) => `
-      <tr>
-        <td style="padding:7px 10px;border-bottom:1px solid rgba(255,255,255,0.1);">${escapeHtml(item.jugadorNombre)}</td>
-        <td style="padding:7px 10px;border-bottom:1px solid rgba(255,255,255,0.1);">${escapeHtml(item.categoria)}</td>
-        <td style="padding:7px 10px;border-bottom:1px solid rgba(255,255,255,0.1);">+${item.puntos}</td>
-      </tr>
-    `
-    )
-    .join("");
-
   contenedor.innerHTML = `
     <div style="margin-top:16px;text-align:left;">
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px;margin-bottom:20px;">
-        ${cromoPokemonHTML(
-          "j1",
-          estado301.j1,
-          "#ef4444",
-          "linear-gradient(90deg,#f87171 0%,#facc15 100%)"
-        )}
-        ${cromoPokemonHTML(
-          "j2",
-          estado301.j2,
-          "#3b82f6",
-          "linear-gradient(90deg,#60a5fa 0%,#facc15 100%)"
-        )}
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px;margin-bottom:12px;">
+        ${cromoLimpioHTML("j1", estado301.j1)}
+        ${cromoLimpioHTML("j2", estado301.j2)}
       </div>
 
-      <div style="background:rgba(15,23,42,0.78);border:1px solid rgba(255,255,255,0.16);border-radius:12px;padding:14px;margin-bottom:16px;">
-        <h3 style="margin:0 0 10px 0;font-size:1rem;">Añadir puntuación manual</h3>
+      <div style="margin-bottom:18px;text-align:right;">
+        <label for="input-fondo-cromo" style="display:inline-block;padding:6px 12px;border-radius:8px;border:1px solid rgba(167,243,208,0.45);background:rgba(167,243,208,0.14);color:#a7f3d0;font-size:0.82rem;font-weight:600;cursor:pointer;">
+          Elegir imagen de fondo de los cromos
+        </label>
+        <input id="input-fondo-cromo" type="file" accept="image/*"
+          onchange="cargarImagenArchivo('fondo', null, this)"
+          style="display:none;" />
+      </div>
+
+      <div style="background:rgba(15,23,22,0.82);border:1px solid rgba(167,243,208,0.25);border-radius:12px;padding:14px;margin-bottom:16px;">
+        <h3 style="margin:0 0 10px 0;font-size:1rem;color:#a7f3d0;">Añadir puntuación manual</h3>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-          <select id="sel-jugador" style="padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:#0f172a;color:#fff;">
+          <select id="sel-jugador" style="padding:8px 10px;border-radius:8px;border:1px solid rgba(167,243,208,0.35);background:#0b1312;color:#ecfdf5;">
             ${opcionesJugador}
           </select>
-          <select id="sel-categoria" style="padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:#0f172a;color:#fff;">
+          <select id="sel-categoria" style="padding:8px 10px;border-radius:8px;border:1px solid rgba(167,243,208,0.35);background:#0b1312;color:#ecfdf5;">
             ${opcionesCategoria}
           </select>
           <input id="inp-puntos" type="number" step="any" placeholder="Puntos"
-            style="width:110px;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:#0f172a;color:#fff;" />
+            style="width:110px;padding:8px 10px;border-radius:8px;border:1px solid rgba(167,243,208,0.35);background:#0b1312;color:#ecfdf5;" />
           <button onclick="anadirPuntosManual()"
-            style="padding:8px 14px;border-radius:8px;border:none;background:#2563eb;color:#fff;font-weight:bold;cursor:pointer;">
+            style="padding:8px 14px;border-radius:8px;border:none;background:#a7f3d0;color:#064e3b;font-weight:700;cursor:pointer;">
             Guardar puntos
           </button>
           <button onclick="reiniciarDatos301()"
-            style="padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:#fca5a5;cursor:pointer;margin-left:auto;">
-            Reiniciar todo
+            style="padding:8px 12px;border-radius:8px;border:1px solid rgba(167,243,208,0.3);background:transparent;color:#d1fae5;cursor:pointer;margin-left:auto;">
+            Reiniciar
           </button>
         </div>
-        <p id="mensaje-301" style="margin:8px 0 0 0;min-height:18px;font-size:0.85rem;color:#93c5fd;"></p>
+        <p id="mensaje-301" style="margin:8px 0 0 0;min-height:18px;font-size:0.85rem;color:#a7f3d0;"></p>
       </div>
 
-      <div style="max-height:190px;overflow-y:auto;background:rgba(15,23,42,0.78);border:1px solid rgba(255,255,255,0.16);border-radius:12px;">
-        <table style="width:100%;border-collapse:collapse;font-size:0.9rem;">
-          <thead>
-            <tr style="background:rgba(255,255,255,0.08);text-align:left;">
-              <th style="padding:8px 10px;">Jugador</th>
-              <th style="padding:8px 10px;">Categoría</th>
-              <th style="padding:8px 10px;">Puntos</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${
-              filasRegistro ||
-              `<tr><td colspan="3" style="padding:12px;text-align:center;color:#94a3b8;">Todavía no hay anotaciones registradas.</td></tr>`
-            }
-          </tbody>
-        </table>
-      </div>
+      ${recuentoDardosHTML()}
     </div>
   `;
 }
@@ -265,10 +269,11 @@ function renderizarVista301(contenedor) {
 function anadirPuntosManual() {
   const jugadorKey = document.getElementById("sel-jugador").value;
   const categoria = document.getElementById("sel-categoria").value;
-  const puntos = Number(document.getElementById("inp-puntos").value);
+  const inputPuntos = document.getElementById("inp-puntos");
+  const puntos = Number(inputPuntos.value);
   const msg = document.getElementById("mensaje-301");
 
-  if (Number.isNaN(puntos) || document.getElementById("inp-puntos").value === "") {
+  if (inputPuntos.value === "" || Number.isNaN(puntos)) {
     msg.textContent = "Escribe una cantidad de puntos válida.";
     return;
   }
@@ -286,7 +291,7 @@ function anadirPuntosManual() {
   guardarEstado();
   renderizarVista301(document.getElementById("zona-dinamica"));
   document.getElementById("mensaje-301").textContent =
-    `Sumados ${puntos} pts en ${categoria} a ${estado301[jugadorKey].nombre}.`;
+    `Añadidos ${puntos} puntos en ${categoria} para ${estado301[jugadorKey].nombre}.`;
 }
 
 function reiniciarDatos301() {
