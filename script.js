@@ -29,14 +29,31 @@ const apartados = {
   }
 };
 
-const STORAGE_KEY = "victorias_301_cromo_diario_v1";
+const STORAGE_KEY = "victorias_301_vertical_diario_v1";
+
+function formatearFechaISO(fechaObj) {
+  const anio = fechaObj.getFullYear();
+  const mes = String(fechaObj.getMonth() + 1).padStart(2, "0");
+  const dia = String(fechaObj.getDate()).padStart(2, "0");
+  return `${anio}-${mes}-${dia}`;
+}
 
 function obtenerFechaHoy() {
-  const ahora = new Date();
-  const anio = ahora.getFullYear();
-  const mes = String(ahora.getMonth() + 1).padStart(2, "0");
-  const dia = String(ahora.getDate()).padStart(2, "0");
-  return `${anio}-${mes}-${dia}`;
+  return formatearFechaISO(new Date());
+}
+
+function obtenerFechaAyer() {
+  const ayer = new Date();
+  ayer.setDate(ayer.getDate() - 1);
+  return formatearFechaISO(ayer);
+}
+
+function etiquetaDia(fechaISO) {
+  const hoy = obtenerFechaHoy();
+  const ayer = obtenerFechaAyer();
+  if (fechaISO === hoy) return `Hoy (${fechaISO})`;
+  if (fechaISO === ayer) return `Ayer (${fechaISO})`;
+  return `Día ${fechaISO}`;
 }
 
 function crearEstadoInicial() {
@@ -127,22 +144,22 @@ function cambiarApartado(clave, botonPulsado) {
   botonPulsado.classList.add("activo");
 }
 
-function cromoJugadorHTML(jugador, colorBorde) {
+function cromoVerticalHTML(jugador, colorBorde) {
   const total = sumaTotalJugador(jugador);
   const textoPuntos = `${total} ${total === 1 ? "punto" : "puntos"}`;
 
   return `
     <div style="
       width: 100%;
-      max-width: 270px;
-      aspect-ratio: 3 / 4;
+      max-width: 240px;
+      aspect-ratio: 2 / 3;
       margin: 0 auto;
-      background-image: linear-gradient(rgba(8, 20, 17, 0.28), rgba(8, 20, 17, 0.45)), url('${escapeAttr(RUTA_FONDO_CROMO)}');
+      background-image: linear-gradient(rgba(8, 20, 17, 0.25), rgba(8, 20, 17, 0.42)), url('${escapeAttr(RUTA_FONDO_CROMO)}');
       background-size: cover;
       background-position: center;
       border: 4px solid ${colorBorde};
       border-radius: 18px;
-      padding: 20px 16px;
+      padding: 18px 14px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -150,16 +167,16 @@ function cromoJugadorHTML(jugador, colorBorde) {
       box-shadow: 0 14px 28px rgba(0, 0, 0, 0.5);
     ">
       <div style="text-align:center;">
-        <div style="font-size:1.45rem;font-weight:800;color:#ecfdf5;text-shadow:0 2px 6px rgba(0,0,0,0.8);">
+        <div style="font-size:1.4rem;font-weight:800;color:#ecfdf5;text-shadow:0 2px 6px rgba(0,0,0,0.85);">
           ${escapeHtml(jugador.nombre)}
         </div>
-        <div style="font-size:1.15rem;font-weight:800;color:#a7f3d0;margin-top:4px;text-shadow:0 2px 6px rgba(0,0,0,0.8);">
+        <div style="font-size:1.15rem;font-weight:800;color:#a7f3d0;margin-top:4px;text-shadow:0 2px 6px rgba(0,0,0,0.85);">
           ${escapeHtml(textoPuntos)}
         </div>
       </div>
 
       <img src="${escapeAttr(jugador.gif)}" alt="${escapeAttr(jugador.nombre)}"
-        style="max-width:190px;max-height:190px;width:auto;height:auto;display:block;margin:auto 0;" />
+        style="max-width:175px;max-height:200px;width:auto;height:auto;display:block;margin:auto 0;" />
     </div>
   `;
 }
@@ -182,7 +199,7 @@ function recuentoDardosHTML() {
       <table style="width:100%;border-collapse:collapse;font-size:0.95rem;">
         <thead>
           <tr style="background:rgba(167,243,208,0.16);color:#a7f3d0;text-align:left;">
-            <th style="padding:9px 12px;">Dardo</th>
+            <th style="padding:9px 12px;">Opción / Dardo</th>
             <th style="padding:9px 12px;">${escapeHtml(estado301.j1.nombre)}</th>
             <th style="padding:9px 12px;">${escapeHtml(estado301.j2.nombre)}</th>
           </tr>
@@ -195,7 +212,7 @@ function recuentoDardosHTML() {
   `;
 }
 
-function recuentoPorDiaHTML() {
+function registroDiasHTML() {
   const porDia = {};
 
   for (const item of estado301.registro) {
@@ -217,36 +234,39 @@ function recuentoPorDiaHTML() {
         .map(
           (fecha) => `
         <tr>
-          <td style="padding:8px 12px;border-bottom:1px solid rgba(167,243,208,0.14);font-weight:600;color:#ecfdf5;">${escapeHtml(fecha)}</td>
-          <td style="padding:8px 12px;border-bottom:1px solid rgba(167,243,208,0.14);color:#a7f3d0;font-weight:700;">${porDia[fecha].j1} pts</td>
-          <td style="padding:8px 12px;border-bottom:1px solid rgba(167,243,208,0.14);color:#6ee7b7;font-weight:700;">${porDia[fecha].j2} pts</td>
+          <td style="padding:8px 12px;border-bottom:1px solid rgba(167,243,208,0.14);font-weight:600;color:#ecfdf5;">${escapeHtml(etiquetaDia(fecha))}</td>
+          <td style="padding:8px 12px;border-bottom:1px solid rgba(167,243,208,0.14);color:#a7f3d0;font-weight:700;">${porDia[fecha].j1} ${porDia[fecha].j1 === 1 ? "punto" : "puntos"}</td>
+          <td style="padding:8px 12px;border-bottom:1px solid rgba(167,243,208,0.14);color:#6ee7b7;font-weight:700;">${porDia[fecha].j2} ${porDia[fecha].j2 === 1 ? "punto" : "puntos"}</td>
         </tr>
       `
         )
         .join("")
     : `
       <tr>
-        <td colspan="3" style="padding:12px;text-align:center;color:#a7f3d0;">Todavía no hay puntos registrados por día.</td>
+        <td colspan="3" style="padding:12px;text-align:center;color:#a7f3d0;">Aún no hay puntos anotados por día.</td>
       </tr>
     `;
 
   return `
-    <div style="background:rgba(15,23,22,0.82);border:1px solid rgba(167,243,208,0.25);border-radius:12px;overflow:hidden;">
-      <div style="padding:10px 12px 6px 12px;font-size:0.95rem;font-weight:700;color:#a7f3d0;">
-        Total de puntos por jugador cada día
+    <div style="background:rgba(15,23,22,0.82);border:1px solid rgba(167,243,208,0.25);border-radius:12px;padding:14px;">
+      <h3 style="margin:0 0 6px 0;font-size:1rem;color:#a7f3d0;">Registro de puntos por día</h3>
+      <p style="margin:0 0 10px 0;font-size:0.88rem;color:#d1fae5;">
+        Consulta el total de puntos de cada jugador en <strong>Hoy</strong>, <strong>Ayer</strong> o cualquier <strong>Día</strong> registrado.
+      </p>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:0.95rem;">
+          <thead>
+            <tr style="background:rgba(167,243,208,0.16);color:#a7f3d0;text-align:left;">
+              <th style="padding:9px 12px;">Fecha</th>
+              <th style="padding:9px 12px;">${escapeHtml(estado301.j1.nombre)}</th>
+              <th style="padding:9px 12px;">${escapeHtml(estado301.j2.nombre)}</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${filas}
+          </tbody>
+        </table>
       </div>
-      <table style="width:100%;border-collapse:collapse;font-size:0.95rem;">
-        <thead>
-          <tr style="background:rgba(167,243,208,0.16);color:#a7f3d0;text-align:left;">
-            <th style="padding:9px 12px;">Día</th>
-            <th style="padding:9px 12px;">${escapeHtml(estado301.j1.nombre)}</th>
-            <th style="padding:9px 12px;">${escapeHtml(estado301.j2.nombre)}</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${filas}
-        </tbody>
-      </table>
     </div>
   `;
 }
@@ -263,9 +283,9 @@ function renderizarVista301(contenedor) {
 
   contenedor.innerHTML = `
     <div style="margin-top:16px;text-align:left;">
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:20px;margin-bottom:20px;">
-        ${cromoJugadorHTML(estado301.j1, "#a7f3d0")}
-        ${cromoJugadorHTML(estado301.j2, "#6ee7b7")}
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;margin-bottom:20px;">
+        ${cromoVerticalHTML(estado301.j1, "#a7f3d0")}
+        ${cromoVerticalHTML(estado301.j2, "#6ee7b7")}
       </div>
 
       <div style="background:rgba(15,23,22,0.82);border:1px solid rgba(167,243,208,0.25);border-radius:12px;padding:14px;margin-bottom:16px;">
@@ -294,7 +314,7 @@ function renderizarVista301(contenedor) {
       </div>
 
       ${recuentoDardosHTML()}
-      ${recuentoPorDiaHTML()}
+      ${registroDiasHTML()}
     </div>
   `;
 }
@@ -327,7 +347,7 @@ function anadirPuntosManual() {
   guardarEstado();
   renderizarVista301(document.getElementById("zona-dinamica"));
   document.getElementById("mensaje-301").textContent =
-    `Añadidos ${puntos} puntos (${fecha}) en ${categoria} para ${estado301[jugadorKey].nombre}.`;
+    `Añadidos ${puntos} puntos (${etiquetaDia(fecha)}) en ${categoria} para ${estado301[jugadorKey].nombre}.`;
 }
 
 function reiniciarDatos301() {
