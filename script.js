@@ -29,7 +29,7 @@ const apartados = {
   }
 };
 
-const STORAGE_KEY = "victorias_301_vertical_diario_v1";
+const STORAGE_KEY = "victorias_301_cromo_vertical_v1";
 
 function formatearFechaISO(fechaObj) {
   const anio = fechaObj.getFullYear();
@@ -149,7 +149,7 @@ function cromoVerticalHTML(jugador, colorBorde) {
   const textoPuntos = `${total} ${total === 1 ? "punto" : "puntos"}`;
 
   return `
-    <div style="
+    <div data-cromo="vertical" style="
       width: 100%;
       max-width: 240px;
       aspect-ratio: 2 / 3;
@@ -249,15 +249,15 @@ function registroDiasHTML() {
 
   return `
     <div style="background:rgba(15,23,22,0.82);border:1px solid rgba(167,243,208,0.25);border-radius:12px;padding:14px;">
-      <h3 style="margin:0 0 6px 0;font-size:1rem;color:#a7f3d0;">Registro de puntos por día</h3>
+      <h3 style="margin:0 0 6px 0;font-size:1rem;color:#a7f3d0;">Total puntos hoy, ayer y por día</h3>
       <p style="margin:0 0 10px 0;font-size:0.88rem;color:#d1fae5;">
-        Consulta el total de puntos de cada jugador en <strong>Hoy</strong>, <strong>Ayer</strong> o cualquier <strong>Día</strong> registrado.
+        Registro de los puntos totales de cada jugador en <strong>Hoy</strong>, <strong>Ayer</strong> y cada <strong>Día</strong> anotado.
       </p>
       <div style="overflow-x:auto;">
         <table style="width:100%;border-collapse:collapse;font-size:0.95rem;">
           <thead>
             <tr style="background:rgba(167,243,208,0.16);color:#a7f3d0;text-align:left;">
-              <th style="padding:9px 12px;">Fecha</th>
+              <th style="padding:9px 12px;">Día</th>
               <th style="padding:9px 12px;">${escapeHtml(estado301.j1.nombre)}</th>
               <th style="padding:9px 12px;">${escapeHtml(estado301.j2.nombre)}</th>
             </tr>
