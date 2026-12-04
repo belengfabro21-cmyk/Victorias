@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Victorias — 301</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="contenedor">
+    <aside class="menu-lateral">
+      <h2>Menú</h2>
+      <nav>
+        <button class="item-menu activo" onclick="cambiarApartado('inicio', this)">Inicio</button>
+        <button class="item-menu" onclick="cambiarApartado('juego1', this)">301</button>
+        <button class="item-menu" onclick="cambiarApartado('juego2', this)">Juego 2</button>
+        <button class="item-menu" onclick="cambiarApartado('juego3', this)">Juego 3</button>
+      </nav>
+    </aside>
+
+    <main class="zona-principal">
+      <div class="tarjeta-contenido" id="tarjeta-contenido">
+        <h1 id="titulo-apartado">Bienvenido</h1>
+        <p id="texto-apartado">Elige un apartado en el menú de la izquierda para empezar.</p>
+        <div id="zona-dinamica"></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="./script.js"></script>
+</body>
+</html>
