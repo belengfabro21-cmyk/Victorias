@@ -31,18 +31,18 @@ const apartados = {
 
 const ESTILOS_JUEGO_EXTRA = {
   juego2: {
-    fondo: "linear-gradient(135deg, rgba(216, 248, 232, 0.9), rgba(252, 218, 238, 0.9))",
-    borde: "#ef9ec9",
-    acento: "#5b326e"
+    fondo: "linear-gradient(135deg, rgba(206, 238, 222, 0.92), rgba(244, 210, 230, 0.92))",
+    borde: "#df9bc0",
+    acento: "#523066"
   },
   juego3: {
-    fondo: "linear-gradient(135deg, rgba(235, 222, 252, 0.9), rgba(216, 248, 232, 0.9))",
-    borde: "#bc96e6",
-    acento: "#285c4a"
+    fondo: "linear-gradient(135deg, rgba(225, 214, 246, 0.92), rgba(206, 238, 222, 0.92))",
+    borde: "#b48bd8",
+    acento: "#245746"
   }
 };
 
-const STORAGE_KEY = "victorias_301_cromo_vertical_pastel_girly_v2";
+const STORAGE_KEY = "victorias_301_cromo_vertical_pastel_estampado_v3";
 
 function lanzarDestello(x, y) {
   const simbolos = ["✦", "✧", "⋆", "♡", "✿", "❀"];
@@ -189,7 +189,7 @@ function renderizarJuegoSecundario(clave, contenedor) {
       border: 2px solid ${estilo.borde};
       color: ${estilo.acento};
       font-weight: 700;
-      box-shadow: 0 8px 20px rgba(176, 138, 199, 0.16);
+      box-shadow: 0 8px 20px rgba(142, 112, 168, 0.14);
     ">
       ✿ Espacio preparado en tonos menta, rosa y morado pastel ✦
     </div>
@@ -226,34 +226,54 @@ function cromoVerticalHTML(jugador, colorBorde, haloPastel) {
 
   return `
     <div data-cromo="vertical" style="
+      position: relative;
       width: 100%;
       max-width: 245px;
       aspect-ratio: 2 / 3;
       margin: 0 auto;
-      background-image: linear-gradient(rgba(232, 250, 241, 0.25), rgba(250, 224, 246, 0.35)), url('${escapeAttr(RUTA_FONDO_CROMO)}');
-      background-size: cover;
+      background-image: url('${escapeAttr(RUTA_FONDO_CROMO)}');
+      background-size: 100% 100%;
       background-position: center;
       border: 4px solid ${colorBorde};
       outline: 2px solid ${haloPastel};
-      border-radius: 26px;
-      padding: 18px 14px;
+      border-radius: 24px;
+      padding: 14px 12px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      box-shadow: 0 14px 28px rgba(158, 122, 184, 0.24), 0 0 18px ${haloPastel};
+      justify-content: flex-end;
+      box-shadow: 0 14px 28px rgba(136, 106, 162, 0.22), 0 0 16px ${haloPastel};
     ">
-      <div style="text-align:center;background:rgba(255, 250, 254, 0.88);padding:8px 14px;border-radius:18px;border:1.5px solid ${colorBorde};box-shadow:0 4px 12px rgba(145,110,170,0.14);">
-        <div style="font-size:1.38rem;font-weight:800;color:#542d69;">
+      <img src="${escapeAttr(jugador.gif)}" alt="${escapeAttr(jugador.nombre)}"
+        style="
+          position: absolute;
+          top: 23.5%;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 73%;
+          height: 33.5%;
+          object-fit: contain;
+          display: block;
+          filter: drop-shadow(0 4px 8px rgba(68, 42, 88, 0.2));
+        " />
+
+      <div style="
+        position: relative;
+        z-index: 2;
+        text-align: center;
+        background: rgba(252, 246, 252, 0.92);
+        padding: 6px 14px;
+        border-radius: 16px;
+        border: 1.5px solid ${colorBorde};
+        box-shadow: 0 4px 12px rgba(120, 92, 146, 0.16);
+      ">
+        <div style="font-size:1.15rem;font-weight:800;color:#4e2b63;line-height:1.15;">
           ✦ ${escapeHtml(jugador.nombre)} ✦
         </div>
-        <div style="font-size:1.1rem;font-weight:800;color:#236952;margin-top:2px;">
+        <div style="font-size:0.98rem;font-weight:800;color:#21644e;margin-top:2px;line-height:1.15;">
           ${escapeHtml(textoPuntos)}
         </div>
       </div>
-
-      <img src="${escapeAttr(jugador.gif)}" alt="${escapeAttr(jugador.nombre)}"
-        style="max-width:175px;max-height:195px;width:auto;height:auto;display:block;margin:auto 0;filter:drop-shadow(0 6px 10px rgba(84,45,105,0.22));" />
     </div>
   `;
 }
@@ -264,19 +284,19 @@ function recuentoDardosHTML() {
     const p2 = Number(estado301.j2.categorias[cat] || 0);
     return `
       <tr>
-        <td style="padding:9px 14px;border-bottom:1px solid rgba(204,164,222,0.32);font-weight:700;color:#472959;">♡ ${escapeHtml(cat)}</td>
-        <td style="padding:9px 14px;border-bottom:1px solid rgba(204,164,222,0.32);color:#216850;font-weight:800;">${p1}</td>
-        <td style="padding:9px 14px;border-bottom:1px solid rgba(204,164,222,0.32);color:#9d3673;font-weight:800;">${p2}</td>
+        <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);font-weight:700;color:#452757;">♡ ${escapeHtml(cat)}</td>
+        <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);color:#20634c;font-weight:800;">${p1}</td>
+        <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);color:#94346c;font-weight:800;">${p2}</td>
       </tr>
     `;
   }).join("");
 
   return `
-    <div style="background:linear-gradient(135deg,rgba(232,251,242,0.9),rgba(251,230,248,0.9));border:2px solid rgba(214,168,224,0.55);border-radius:22px;overflow:hidden;margin-bottom:18px;box-shadow:0 8px 20px rgba(158,122,184,0.16);">
+    <div style="background:linear-gradient(135deg,rgba(220,244,232,0.9),rgba(245,222,242,0.9));border:2px solid rgba(184,148,206,0.48);border-radius:22px;overflow:hidden;margin-bottom:18px;box-shadow:0 8px 20px rgba(136,106,162,0.14);">
       <table style="width:100%;border-collapse:collapse;font-size:0.95rem;">
         <thead>
-          <tr style="background:linear-gradient(90deg,rgba(167,243,208,0.7),rgba(251,207,232,0.72),rgba(221,214,254,0.72));color:#432554;text-align:left;">
-            <th style="padding:10px 14px;">Opción / Dardo</th>
+          <tr style="background:linear-gradient(90deg,rgba(166,226,198,0.68),rgba(240,184,214,0.7),rgba(203,183,242,0.7));color:#402252;text-align:left;">
+            <th style="padding:10px 14px;">Dardo</th>
             <th style="padding:10px 14px;">${escapeHtml(estado301.j1.nombre)}</th>
             <th style="padding:10px 14px;">${escapeHtml(estado301.j2.nombre)}</th>
           </tr>
@@ -311,29 +331,26 @@ function registroDiasHTML() {
         .map(
           (fecha) => `
         <tr>
-          <td style="padding:9px 14px;border-bottom:1px solid rgba(204,164,222,0.32);font-weight:700;color:#472959;">✿ ${escapeHtml(etiquetaDia(fecha))}</td>
-          <td style="padding:9px 14px;border-bottom:1px solid rgba(204,164,222,0.32);color:#216850;font-weight:800;">${porDia[fecha].j1} ${porDia[fecha].j1 === 1 ? "punto" : "puntos"}</td>
-          <td style="padding:9px 14px;border-bottom:1px solid rgba(204,164,222,0.32);color:#9d3673;font-weight:800;">${porDia[fecha].j2} ${porDia[fecha].j2 === 1 ? "punto" : "puntos"}</td>
+          <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);font-weight:700;color:#452757;">✿ ${escapeHtml(etiquetaDia(fecha))}</td>
+          <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);color:#20634c;font-weight:800;">${porDia[fecha].j1} ${porDia[fecha].j1 === 1 ? "punto" : "puntos"}</td>
+          <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);color:#94346c;font-weight:800;">${porDia[fecha].j2} ${porDia[fecha].j2 === 1 ? "punto" : "puntos"}</td>
         </tr>
       `
         )
         .join("")
     : `
       <tr>
-        <td colspan="3" style="padding:14px;text-align:center;color:#5a3c70;">Aún no hay puntos anotados por día.</td>
+        <td colspan="3" style="padding:14px;text-align:center;color:#56386b;">Aún no hay puntos anotados por día.</td>
       </tr>
     `;
 
   return `
-    <div style="background:linear-gradient(135deg,rgba(251,230,248,0.9),rgba(232,251,242,0.9));border:2px solid rgba(242,167,208,0.65);border-radius:22px;padding:16px;box-shadow:0 8px 20px rgba(158,122,184,0.16);">
-      <h3 style="margin:0 0 6px 0;font-size:1.05rem;color:#5c3170;">✦ Total puntos hoy, ayer y por día</h3>
-      <p style="margin:0 0 12px 0;font-size:0.88rem;color:#4b335c;">
-        Registro de los puntos totales de cada jugador en <strong>Hoy</strong>, <strong>Ayer</strong> y cada <strong>Día</strong> anotado.
-      </p>
+    <div style="background:linear-gradient(135deg,rgba(245,222,242,0.9),rgba(220,244,232,0.9));border:2px solid rgba(223,155,192,0.58);border-radius:22px;padding:16px;box-shadow:0 8px 20px rgba(136,106,162,0.14);">
+      <h3 style="margin:0 0 12px 0;font-size:1.05rem;color:#572f6b;">✦ Registro de puntos</h3>
       <div style="overflow-x:auto;">
         <table style="width:100%;border-collapse:collapse;font-size:0.95rem;">
           <thead>
-            <tr style="background:linear-gradient(90deg,rgba(221,214,254,0.75),rgba(251,207,232,0.75),rgba(167,243,208,0.75));color:#432554;text-align:left;">
+            <tr style="background:linear-gradient(90deg,rgba(203,183,242,0.72),rgba(240,184,214,0.72),rgba(166,226,198,0.72));color:#402252;text-align:left;">
               <th style="padding:10px 14px;">Día</th>
               <th style="padding:10px 14px;">${escapeHtml(estado301.j1.nombre)}</th>
               <th style="padding:10px 14px;">${escapeHtml(estado301.j2.nombre)}</th>
@@ -361,29 +378,29 @@ function renderizarVista301(contenedor) {
   contenedor.innerHTML = `
     <div style="margin-top:18px;text-align:left;">
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px;margin-bottom:22px;">
-        ${cromoVerticalHTML(estado301.j1, "#95e2be", "rgba(149, 226, 190, 0.6)")}
-        ${cromoVerticalHTML(estado301.j2, "#f5b5d8", "rgba(245, 181, 216, 0.6)")}
+        ${cromoVerticalHTML(estado301.j1, "#8ed8b6", "rgba(142, 216, 182, 0.55)")}
+        ${cromoVerticalHTML(estado301.j2, "#ecadd0", "rgba(236, 173, 208, 0.55)")}
       </div>
 
-      <div style="background:linear-gradient(135deg,rgba(235,224,252,0.9),rgba(232,251,242,0.9));border:2px solid rgba(214,168,224,0.55);border-radius:22px;padding:16px;margin-bottom:18px;box-shadow:0 8px 20px rgba(158,122,184,0.16);">
-        <h3 style="margin:0 0 12px 0;font-size:1.05rem;color:#5c3170;">♡ Añadir puntuación manual</h3>
+      <div style="background:linear-gradient(135deg,rgba(225,214,246,0.9),rgba(220,244,232,0.9));border:2px solid rgba(184,148,206,0.48);border-radius:22px;padding:16px;margin-bottom:18px;box-shadow:0 8px 20px rgba(136,106,162,0.14);">
+        <h3 style="margin:0 0 12px 0;font-size:1.05rem;color:#572f6b;">♡ Añadir puntuación</h3>
         <div style="display:flex;flex-wrap:wrap;gap:9px;align-items:center;">
           <input id="inp-fecha" type="date" value="${escapeAttr(obtenerFechaHoy())}"
-            style="padding:8px 11px;border-radius:14px;border:1.5px solid #cfa8e6;background:#ffffff;color:#3d2452;" />
-          <select id="sel-jugador" style="padding:8px 11px;border-radius:14px;border:1.5px solid #cfa8e6;background:#ffffff;color:#3d2452;">
+            style="padding:8px 11px;border-radius:14px;border:1.5px solid #bfa0dc;background:#fcf9fd;color:#3a224f;" />
+          <select id="sel-jugador" style="padding:8px 11px;border-radius:14px;border:1.5px solid #bfa0dc;background:#fcf9fd;color:#3a224f;">
             ${opcionesJugador}
           </select>
-          <select id="sel-categoria" style="padding:8px 11px;border-radius:14px;border:1.5px solid #cfa8e6;background:#ffffff;color:#3d2452;">
+          <select id="sel-categoria" style="padding:8px 11px;border-radius:14px;border:1.5px solid #bfa0dc;background:#fcf9fd;color:#3a224f;">
             ${opcionesCategoria}
           </select>
           <input id="inp-puntos" type="number" step="any" placeholder="Puntos"
-            style="width:110px;padding:8px 11px;border-radius:14px;border:1.5px solid #cfa8e6;background:#ffffff;color:#3d2452;" />
+            style="width:110px;padding:8px 11px;border-radius:14px;border:1.5px solid #bfa0dc;background:#fcf9fd;color:#3a224f;" />
           <button class="btn-destello" onclick="anadirPuntosManual()"
-            style="padding:9px 18px;border-radius:14px;border:1.5px solid #c292e6;background:linear-gradient(135deg,#b8f0d4 0%,#f9c4e0 55%,#d9c5fa 100%);color:#2e193d;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(186,136,214,0.3);">
+            style="padding:9px 18px;border-radius:14px;border:1.5px solid #b48bd8;background:linear-gradient(135deg,#a8e2c6 0%,#f0b8d6 55%,#cbb7f2 100%);color:#2b163b;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(154,118,178,0.25);">
             ✦ Guardar puntos
           </button>
         </div>
-        <p id="mensaje-301" style="margin:10px 0 0 0;min-height:18px;font-size:0.88rem;font-weight:700;color:#276b54;"></p>
+        <p id="mensaje-301" style="margin:10px 0 0 0;min-height:18px;font-size:0.88rem;font-weight:700;color:#236650;"></p>
       </div>
 
       ${recuentoDardosHTML()}
