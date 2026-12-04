@@ -112,7 +112,7 @@ function cambiarApartado(clave, botonPulsado) {
   const zonaDinamica = document.getElementById("zona-dinamica");
 
   if (clave === "juego1") {
-    tarjeta.style.maxWidth = "880px";
+    tarjeta.style.maxWidth = "860px";
     tarjeta.style.width = "100%";
     renderizarVista301(zonaDinamica);
   } else {
@@ -133,31 +133,33 @@ function cromoJugadorHTML(jugador, colorBorde) {
 
   return `
     <div style="
-      background-image: linear-gradient(rgba(8, 20, 17, 0.32), rgba(8, 20, 17, 0.48)), url('${escapeAttr(RUTA_FONDO_CROMO)}');
+      width: 100%;
+      max-width: 270px;
+      aspect-ratio: 3 / 4;
+      margin: 0 auto;
+      background-image: linear-gradient(rgba(8, 20, 17, 0.28), rgba(8, 20, 17, 0.45)), url('${escapeAttr(RUTA_FONDO_CROMO)}');
       background-size: cover;
       background-position: center;
       border: 4px solid ${colorBorde};
       border-radius: 18px;
-      padding: 22px 18px;
-      min-height: 300px;
+      padding: 20px 16px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
       box-shadow: 0 14px 28px rgba(0, 0, 0, 0.5);
     ">
       <div style="text-align:center;">
-        <div style="font-size:1.45rem;font-weight:800;color:#ecfdf5;text-shadow:0 2px 6px rgba(0,0,0,0.75);">
+        <div style="font-size:1.45rem;font-weight:800;color:#ecfdf5;text-shadow:0 2px 6px rgba(0,0,0,0.8);">
           ${escapeHtml(jugador.nombre)}
         </div>
-        <div style="font-size:1.15rem;font-weight:800;color:#a7f3d0;margin-top:4px;text-shadow:0 2px 6px rgba(0,0,0,0.75);">
+        <div style="font-size:1.15rem;font-weight:800;color:#a7f3d0;margin-top:4px;text-shadow:0 2px 6px rgba(0,0,0,0.8);">
           ${escapeHtml(textoPuntos)}
         </div>
       </div>
 
       <img src="${escapeAttr(jugador.gif)}" alt="${escapeAttr(jugador.nombre)}"
-        style="max-width:195px;max-height:165px;width:auto;height:auto;display:block;" />
+        style="max-width:190px;max-height:190px;width:auto;height:auto;display:block;margin:auto 0;" />
     </div>
   `;
 }
@@ -261,7 +263,7 @@ function renderizarVista301(contenedor) {
 
   contenedor.innerHTML = `
     <div style="margin-top:16px;text-align:left;">
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px;margin-bottom:18px;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:20px;margin-bottom:20px;">
         ${cromoJugadorHTML(estado301.j1, "#a7f3d0")}
         ${cromoJugadorHTML(estado301.j2, "#6ee7b7")}
       </div>
