@@ -1562,4 +1562,24 @@ function inicializarInicio() {
   const zonaDinamica = document.getElementById("zona-dinamica");
   if (tarjeta) {
     tarjeta.style.maxWidth = "760px";
-    tarjeta.
+    tarjeta.style.width = "100%";
+  }
+  if (zonaDinamica) {
+    renderizarInicio(zonaDinamica);
+  }
+}
+
+inicializarInicio();
+cargarDesdeGoogleSheet();
+
+function escapeHtml(texto) {
+  return String(texto)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function escapeAttr(texto) {
+  return escapeHtml(texto).replaceAll("'", "&#39;");
+}
