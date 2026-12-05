@@ -129,6 +129,18 @@ function normalizarFechaISO(valor) {
     return `${anio}-${mes}-${dia}`;
   }
 
+  const mesesIngles = {
+    Jan: "01", Feb: "02", Mar: "03", Apr: "04", May: "05", Jun: "06",
+    Jul: "07", Aug: "08", Sep: "09", Oct: "10", Nov: "11", Dec: "12"
+  };
+  const matchDateStr = texto.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2})\s+(\d{4})\b/);
+  if (matchDateStr) {
+    const mes = mesesIngles[matchDateStr[1]];
+    const dia = matchDateStr[2].padStart(2, "0");
+    const anio = matchDateStr[3];
+    return `${anio}-${mes}-${dia}`;
+  }
+
   return texto;
 }
 
@@ -969,7 +981,7 @@ function registroDiasHTML(estadoJuego) {
           const ganador = calcularGanadorDia(estadoJuego, p1, p2);
           return `
             <tr>
-              <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);font-weight:700;color:#452757;">${escapeHtml(formatoSoloDia(fecha))}</td>
+              <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);font-weight:700;color:#452757;">${escapeHtml(formatoSoloDia(normalizarFechaISO(fecha)))}</td>
               <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);color:#20634c;font-weight:800;">${escapeHtml(formatoPuntos(p1))}</td>
               <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);color:#94346c;font-weight:800;">${escapeHtml(formatoPuntos(p2))}</td>
               <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);color:#572f6b;font-weight:800;">${escapeHtml(ganador)}</td>
