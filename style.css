@@ -170,6 +170,7 @@ body {
 
 /* Giro 3D del cromo */
 .cromo-escena {
+  position: relative;
   width: 100%;
   max-width: 260px;
   aspect-ratio: 3 / 4.2;
@@ -209,6 +210,108 @@ body {
   padding: 18px;
   background-color: #2d1b4e;
   color: #fdf7ff;
+}
+
+/* Animación temporal de corona y estrellas al entrar en 301 */
+.banner-ganador-301 {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #fff5b8 0%, #ffd269 55%, #f9a8d4 100%);
+  border: 2px solid #eab308;
+  color: #3b1c54;
+  font-size: 1.05rem;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(234, 179, 8, 0.45), 0 0 14px rgba(255, 255, 255, 0.9);
+  animation: coronaAparicionSalida 3.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.estrella-flotante {
+  position: absolute;
+  z-index: 20;
+  pointer-events: none;
+  font-size: 1.15rem;
+  color: #facc15;
+  text-shadow: 0 0 8px #ffffff, 0 0 14px #f472b6;
+  animation: estrellaPopDesvanecer 3.4s ease-out forwards;
+}
+
+.estrella-izq {
+  top: -12px;
+  left: 6%;
+  --rot: -20deg;
+}
+
+.estrella-der {
+  top: -12px;
+  right: 6%;
+  --rot: 20deg;
+}
+
+.estrella-baja-izq {
+  top: 24%;
+  left: -10px;
+  --rot: -15deg;
+}
+
+.estrella-baja-der {
+  top: 24%;
+  right: -10px;
+  --rot: 15deg;
+}
+
+@keyframes coronaAparicionSalida {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -14px) scale(0.5);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1.12);
+  }
+  25% {
+    transform: translate(-50%, -2px) scale(1);
+  }
+  75% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -10px) scale(0.85);
+  }
+}
+
+@keyframes estrellaPopDesvanecer {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) rotate(0deg);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1.25) rotate(var(--rot));
+  }
+  50% {
+    opacity: 1;
+    transform: scale(0.95) rotate(calc(var(--rot) * -1));
+  }
+  75% {
+    opacity: 1;
+    transform: scale(1.15) rotate(var(--rot));
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.4) rotate(45deg);
+  }
 }
 
 @media (max-width: 720px) {
