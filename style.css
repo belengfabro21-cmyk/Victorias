@@ -21,15 +21,16 @@ body {
 .contenedor {
   display: flex;
   min-height: 100vh;
+  position: relative;
 }
 
 .menu-lateral {
-  width: 230px;
+  width: 235px;
   background: linear-gradient(
     180deg,
-    rgba(205, 232, 220, 0.58) 0%,
-    rgba(239, 212, 227, 0.58) 55%,
-    rgba(220, 208, 242, 0.62) 100%
+    rgba(205, 232, 220, 0.65) 0%,
+    rgba(239, 212, 227, 0.65) 55%,
+    rgba(220, 208, 242, 0.68) 100%
   );
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
@@ -37,19 +38,73 @@ body {
   border-right: 2px solid rgba(182, 146, 204, 0.45);
   flex-shrink: 0;
   box-shadow: 6px 0 24px rgba(110, 74, 140, 0.14);
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), padding 0.28s ease, opacity 0.22s ease, transform 0.28s ease;
+  overflow: hidden;
+}
+
+.contenedor.menu-cerrado .menu-lateral {
+  width: 0;
+  padding-left: 0;
+  padding-right: 0;
+  border-right-width: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cabecera-menu {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 18px;
 }
 
 .menu-lateral h2 {
-  font-size: 1.35rem;
-  margin-bottom: 18px;
+  font-size: 1.3rem;
   color: #462561;
   letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.btn-toggle-menu {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  border: 1.5px solid #b48bd8;
+  background: rgba(255, 250, 253, 0.85);
+  color: #422754;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.btn-abrir-flotante {
+  display: none;
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 50;
+  padding: 9px 14px;
+  border-radius: 14px;
+  border: 1.5px solid #b48bd8;
+  background: linear-gradient(135deg, rgba(243, 184, 208, 0.94) 0%, rgba(203, 183, 242, 0.94) 55%, rgba(174, 229, 207, 0.94) 100%);
+  color: #2b163b;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(110, 74, 140, 0.22);
+}
+
+.contenedor.menu-cerrado .btn-abrir-flotante {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .menu-lateral nav {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  min-width: 195px;
 }
 
 .item-menu {
@@ -64,6 +119,7 @@ body {
   font-size: 1rem;
   font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
   transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
@@ -279,7 +335,6 @@ body {
   }
 }
 
-/* 3 vueltas: 1.ª muy rápida, 2.ª más despacio, 3.ª lenta y progresiva con ángulo 3D */
 @keyframes tresVueltasFrenando {
   0% {
     transform: rotateY(0deg) rotateX(15deg) rotateZ(-9deg) scale(0.95);
@@ -343,7 +398,6 @@ body {
   color: #fdf7ff;
 }
 
-/* Corona limpia y destellos con bola.png alrededor del cromo al entrar */
 .corona-sola-301 {
   position: absolute;
   top: -24px;
@@ -429,12 +483,27 @@ body {
 
   .menu-lateral {
     width: 100%;
+    max-height: 260px;
     border-right: none;
     border-bottom: 2px solid rgba(182, 146, 204, 0.45);
+  }
+
+  .contenedor.menu-cerrado .menu-lateral {
+    width: 100%;
+    max-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-bottom-width: 0;
+    opacity: 0;
   }
 
   .menu-lateral nav {
     flex-direction: row;
     flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  .zona-principal {
+    padding-top: 58px;
   }
 }
