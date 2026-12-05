@@ -362,7 +362,7 @@ function activarAnimacionEntrada301() {
     if (zonaDinamica && btnActivo && btnActivo.textContent.trim() === "301") {
       renderizarVista301(zonaDinamica);
     }
-  }, 2950);
+  }, 2580);
 }
 
 function formatoPuntos(num) {
