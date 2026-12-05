@@ -30,7 +30,7 @@ const IMAGENES_DESTELLO = [
   "./pato.png"
 ];
 
-const URL_GOOGLE_SHEET = "https://script.google.com/macros/s/AKfycbyg0NuelB3fl98alJtsJdgh2RRYuCmxSibjvSazjDpEljYRtmgfwU5J7u6Lgv0nsOuuww/exec";
+const URL_GOOGLE_SHEET = "https://script.google.com/macros/s/AKfycbzo4iSSGEBKxmLj6Yhzkdu05almxpp2EQBDeOKUkLOyrue7aXIbqG2Vnn6_-MLmdWrNiw/exec";
 
 const apartados = {
   inicio: {
@@ -152,13 +152,15 @@ function crearEstadoJuego(registroLista, categoriasLista, juegoObjetivo = null) 
       nombre: "Ale",
       gif: GIF_JUGADOR_1,
       categorias: categoriasBase(),
-      porcentaje: null
+      porcentaje: null,
+      totalesDiaManual: {}
     },
     j2: {
       nombre: "Belén",
       gif: GIF_JUGADOR_2,
       categorias: categoriasBase(),
-      porcentaje: null
+      porcentaje: null,
+      totalesDiaManual: {}
     },
     registro: []
   };
@@ -186,12 +188,24 @@ function crearEstadoJuego(registroLista, categoriasLista, juegoObjetivo = null) 
       porcentajeRaw !== null && !Number.isNaN(porcentajeRaw)
         ? porcentajeRaw
         : null;
+    const totalDiaRaw =
+      item.totalDia !== undefined && item.totalDia !== null && item.totalDia !== ""
+        ? Number(item.totalDia)
+        : null;
+    const totalDia =
+      totalDiaRaw !== null && !Number.isNaN(totalDiaRaw)
+        ? totalDiaRaw
+        : null;
 
     estado[jugadorKey].categorias[categoria] =
       Number(estado[jugadorKey].categorias[categoria] || 0) + puntos;
 
     if (porcentaje !== null) {
       estado[jugadorKey].porcentaje = porcentaje;
+    }
+
+    if (totalDia !== null) {
+      estado[jugadorKey].totalesDiaManual[fecha] = totalDia;
     }
 
     estado.registro.push({
@@ -201,6 +215,7 @@ function crearEstadoJuego(registroLista, categoriasLista, juegoObjetivo = null) 
       categoria,
       puntos,
       porcentaje,
+      totalDia,
       juego: item.juego || juegoObjetivo || "301"
     });
   }
@@ -242,33 +257,10 @@ async function cargarDesdeGoogleSheet() {
     const resp = await fetch(URL_GOOGLE_SHEET, { cache: "no-store" });
     const data = await resp.json();
     if (Array.isArray(data.registro)) {
-      const tieneMarcaJuego = data.registro.some((r) => r.juego === "atrapa");
+      const hayFilasAtrapa = data.registro.some((r) => r.juego === "atrapa");
       estado301 = crearEstadoJuego(data.registro, CATEGORIAS_301, "301");
-      if (tieneMarcaJuego) {
-        const estadoSheetAtrapa = crearEstadoJuego(data.registro, CATEGORIAS_ATRAPAR, "atrapa");
-        estadoAtrapa = {
-          j1: {
-            ...estadoSheetAtrapa.j1,
-            porcentaje:
-              estadoSheetAtrapa.j1.porcentaje !== null
-                ? estadoSheetAtrapa.j1.porcentaje
-                : estadoAtrapa.j1.porcentaje
-          },
-          j2: {
-            ...estadoSheetAtrapa.j2,
-            porcentaje:
-              estadoSheetAtrapa.j2.porcentaje !== null
-                ? estadoSheetAtrapa.j2.porcentaje
-                : estadoAtrapa.j2.porcentaje
-          },
-          registro: estadoSheetAtrapa.registro.map((r, idx) => ({
-            ...r,
-            porcentaje:
-              r.porcentaje !== null && r.porcentaje !== undefined
-                ? r.porcentaje
-                : (estadoAtrapa.registro[idx]?.porcentaje ?? null)
-          }))
-        };
+      if (hayFilasAtrapa) {
+        estadoAtrapa = crearEstadoJuego(data.registro, CATEGORIAS_ATRAPAR, "atrapa");
       }
       refrescarVistaActivaSiAplica();
     }
@@ -290,6 +282,17 @@ async function enviarAGoogleSheet(filaItem) {
 }
 
 function sumaPuntosHechos(jugador) {
+  if (jugador.totalesDiaManual && Object.keys(jugador.totalesDiaManual).length > 0) {
+    const sumaRespuestas = Object.values(jugador.categorias).reduce(
+      (acc, val) => acc + Number(val || 0),
+      0
+    );
+    const sumaTotalesDia = Object.values(jugador.totalesDiaManual).reduce(
+      (acc, val) => acc + Number(val || 0),
+      0
+    );
+    return Math.max(sumaRespuestas, sumaTotalesDia);
+  }
   return Object.values(jugador.categorias).reduce(
     (acc, val) => acc + Number(val || 0),
     0
@@ -341,17 +344,23 @@ function puntosRestantesJugador(jugador) {
 
 function obtenerPuntosPorDiaDeEstado(estadoJuego) {
   const porDia = {};
+  const sumaPorRespuestas = {};
 
   for (const item of estadoJuego.registro) {
     const fecha = normalizarFechaISO(item.fecha);
     if (!porDia[fecha]) {
       porDia[fecha] = { j1: 0, j2: 0 };
+      sumaPorRespuestas[fecha] = { j1: 0, j2: 0 };
     }
-    if (item.jugadorKey === "j1") {
-      porDia[fecha].j1 += Number(item.puntos || 0);
-    } else if (item.jugadorKey === "j2") {
-      porDia[fecha].j2 += Number(item.puntos || 0);
-    }
+    const key = item.jugadorKey === "j2" ? "j2" : "j1";
+    sumaPorRespuestas[fecha][key] += Number(item.puntos || 0);
+  }
+
+  for (const fecha of Object.keys(sumaPorRespuestas)) {
+    const man1 = estadoJuego.j1.totalesDiaManual?.[fecha];
+    const man2 = estadoJuego.j2.totalesDiaManual?.[fecha];
+    porDia[fecha].j1 = man1 !== undefined && man1 !== null ? Number(man1) : sumaPorRespuestas[fecha].j1;
+    porDia[fecha].j2 = man2 !== undefined && man2 !== null ? Number(man2) : sumaPorRespuestas[fecha].j2;
   }
 
   return porDia;
@@ -716,45 +725,100 @@ function cromoVerticalHTML(jugador, diasGanados, iconoDorso, colorBorde, haloPas
   `;
 }
 
-function formularioPuntuacionHTML(estadoJuego, categoriasLista, idPrefijo, textoBoton, nombreFuncion, incluirPorcentaje = false) {
+function formulario301HTML() {
   const opcionesJugador = `
-    <option value="j1">${escapeHtml(estadoJuego.j1.nombre)}</option>
-    <option value="j2">${escapeHtml(estadoJuego.j2.nombre)}</option>
+    <option value="j1">${escapeHtml(estado301.j1.nombre)}</option>
+    <option value="j2">${escapeHtml(estado301.j2.nombre)}</option>
   `;
 
-  const opcionesCategoria = categoriasLista.map(
+  const opcionesCategoria = CATEGORIAS_301.map(
     (cat) => `<option value="${escapeAttr(cat)}">${escapeHtml(cat)}</option>`
   ).join("");
-
-  const campoPorcentaje = incluirPorcentaje
-    ? `
-      <input id="inp-porcentaje-${escapeAttr(idPrefijo)}" type="number" min="0" max="100" step="any" placeholder="% mejor que"
-        title="Porcentaje al terminar (ej. 78)"
-        style="width:128px;padding:8px 11px;border-radius:14px;border:1.5px solid #bfa0dc;background:#fcf9fd;color:#3a224f;" />
-    `
-    : "";
 
   return `
     <div style="background:linear-gradient(135deg,rgba(225,214,246,0.9),rgba(220,244,232,0.9));border:2px solid rgba(184,148,206,0.48);border-radius:22px;padding:16px;margin-bottom:18px;box-shadow:0 8px 20px rgba(136,106,162,0.14);">
       <h3 style="margin:0 0 12px 0;font-size:1.05rem;color:#572f6b;">♡ Añadir puntuación</h3>
       <div style="display:flex;flex-wrap:wrap;gap:9px;align-items:center;">
-        <input id="inp-fecha-${escapeAttr(idPrefijo)}" type="date" value="${escapeAttr(obtenerFechaHoy())}"
+        <input id="inp-fecha-301" type="date" value="${escapeAttr(obtenerFechaHoy())}"
           style="padding:8px 11px;border-radius:14px;border:1.5px solid #bfa0dc;background:#fcf9fd;color:#3a224f;" />
-        <select id="sel-jugador-${escapeAttr(idPrefijo)}" style="padding:8px 11px;border-radius:14px;border:1.5px solid #bfa0dc;background:#fcf9fd;color:#3a224f;">
+        <select id="sel-jugador-301" style="padding:8px 11px;border-radius:14px;border:1.5px solid #bfa0dc;background:#fcf9fd;color:#3a224f;">
           ${opcionesJugador}
         </select>
-        <select id="sel-categoria-${escapeAttr(idPrefijo)}" style="padding:8px 11px;border-radius:14px;border:1.5px solid #bfa0dc;background:#fcf9fd;color:#3a224f;">
+        <select id="sel-categoria-301" style="padding:8px 11px;border-radius:14px;border:1.5px solid #bfa0dc;background:#fcf9fd;color:#3a224f;">
           ${opcionesCategoria}
         </select>
-        <input id="inp-puntos-${escapeAttr(idPrefijo)}" type="number" step="any" placeholder="Puntos"
+        <input id="inp-puntos-301" type="number" step="any" placeholder="Puntos"
           style="width:110px;padding:8px 11px;border-radius:14px;border:1.5px solid #bfa0dc;background:#fcf9fd;color:#3a224f;" />
-        ${campoPorcentaje}
-        <button type="button" class="btn-destello" onclick="${escapeAttr(nombreFuncion)}()"
+        <button type="button" class="btn-destello" onclick="anadirPuntosManual()"
           style="padding:9px 18px;border-radius:14px;border:1.5px solid #b48bd8;background:linear-gradient(135deg,#a8e2c6 0%,#f0b8d6 55%,#cbb7f2 100%);color:#2b163b;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(154,118,178,0.25);">
-          ✦ ${escapeHtml(textoBoton)}
+          ✦ Guardar puntos
         </button>
       </div>
-      <p id="mensaje-${escapeAttr(idPrefijo)}" style="margin:10px 0 0 0;min-height:18px;font-size:0.88rem;font-weight:700;color:#236650;"></p>
+      <p id="mensaje-301" style="margin:10px 0 0 0;min-height:18px;font-size:0.88rem;font-weight:700;color:#236650;"></p>
+    </div>
+  `;
+}
+
+function recalcularTotalDiaAtrapa() {
+  const totalEl = document.getElementById("inp-total-dia-atrapa");
+  if (!totalEl) return;
+  let suma = 0;
+  for (let i = 0; i < CATEGORIAS_ATRAPAR.length; i++) {
+    const inp = document.getElementById(`inp-resp-${i}`);
+    const val = inp && inp.value !== "" ? Number(inp.value) : 0;
+    if (!Number.isNaN(val)) {
+      suma += val;
+    }
+  }
+  totalEl.value = String(suma);
+  totalEl.dataset.manual = "false";
+}
+
+function formularioAtrapaHTML() {
+  const opcionesJugador = `
+    <option value="j1">${escapeHtml(estadoAtrapa.j1.nombre)}</option>
+    <option value="j2">${escapeHtml(estadoAtrapa.j2.nombre)}</option>
+  `;
+
+  const camposRespuestas = CATEGORIAS_ATRAPAR.map((cat, idx) => `
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:0.82rem;font-weight:800;color:#452757;">
+      <span>${escapeHtml(cat)}</span>
+      <input id="inp-resp-${idx}" type="number" step="any" placeholder="0" oninput="recalcularTotalDiaAtrapa()"
+        style="padding:7px 10px;border-radius:12px;border:1.5px solid #bfa0dc;background:#fcf9fd;color:#3a224f;font-weight:700;" />
+    </label>
+  `).join("");
+
+  return `
+    <div style="background:linear-gradient(135deg,rgba(225,214,246,0.9),rgba(220,244,232,0.9));border:2px solid rgba(184,148,206,0.48);border-radius:22px;padding:16px;margin-bottom:18px;box-shadow:0 8px 20px rgba(136,106,162,0.14);">
+      <h3 style="margin:0 0 12px 0;font-size:1.05rem;color:#572f6b;">♡ Añadir puntuación del día (7 respuestas + total + %)</h3>
+      <div style="display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-bottom:12px;">
+        <input id="inp-fecha-atrapa" type="date" value="${escapeAttr(obtenerFechaHoy())}"
+          style="padding:8px 11px;border-radius:14px;border:1.5px solid #bfa0dc;background:#fcf9fd;color:#3a224f;" />
+        <select id="sel-jugador-atrapa" style="padding:8px 11px;border-radius:14px;border:1.5px solid #bfa0dc;background:#fcf9fd;color:#3a224f;">
+          ${opcionesJugador}
+        </select>
+        <label style="display:flex;align-items:center;gap:6px;font-size:0.86rem;font-weight:800;color:#20634c;">
+          <span>Total día:</span>
+          <input id="inp-total-dia-atrapa" type="number" step="any" value="0"
+            oninput="this.dataset.manual = 'true'"
+            style="width:105px;padding:8px 11px;border-radius:14px;border:1.5px solid #8ed8b6;background:#f4fcf8;color:#165b45;font-weight:800;" />
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:0.86rem;font-weight:800;color:#572f6b;">
+          <span>% mejor que:</span>
+          <input id="inp-porcentaje-atrapa" type="number" min="0" max="100" step="any" placeholder="Ej. 78"
+            style="width:95px;padding:8px 11px;border-radius:14px;border:1.5px solid #bfa0dc;background:#fcf9fd;color:#3a224f;font-weight:700;" />
+        </label>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:9px;margin-bottom:12px;">
+        ${camposRespuestas}
+      </div>
+
+      <button type="button" class="btn-destello" onclick="anadirPuntosAtrapaManual()"
+        style="padding:9px 18px;border-radius:14px;border:1.5px solid #b48bd8;background:linear-gradient(135deg,#a8e2c6 0%,#f0b8d6 55%,#cbb7f2 100%);color:#2b163b;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(154,118,178,0.25);">
+        ✦ Guardar partida del día
+      </button>
+      <p id="mensaje-atrapa" style="margin:10px 0 0 0;min-height:18px;font-size:0.88rem;font-weight:700;color:#236650;"></p>
     </div>
   `;
 }
@@ -966,7 +1030,7 @@ function renderizarVista301(contenedor) {
         ${cromoVerticalHTML(estado301.j2, dias2, "🎯", "#ecadd0", "rgba(236, 173, 208, 0.55)", mostrarJ2, mostrarJ2)}
       </div>
 
-      ${formularioPuntuacionHTML(estado301, CATEGORIAS_301, "301", "Guardar puntos", "anadirPuntosManual", false)}
+      ${formulario301HTML()}
       ${recuentoDardosHTML()}
       ${rachaHTML(estado301)}
       ${registroDiasHTML(estado301)}
@@ -988,7 +1052,7 @@ function renderizarVistaAtrapa(contenedor) {
         ${cromoVerticalHTML(estadoAtrapa.j2, dias2, "🕸️", "#ecadd0", "rgba(236, 173, 208, 0.55)", mostrarJ2, mostrarJ2)}
       </div>
 
-      ${formularioPuntuacionHTML(estadoAtrapa, CATEGORIAS_ATRAPAR, "atrapa", "Guardar puntos", "anadirPuntosAtrapaManual", true)}
+      ${formularioAtrapaHTML()}
       ${recuentoRespuestasHTML(estadoAtrapa)}
       ${rachaHTML(estadoAtrapa)}
       ${registroDiasHTML(estadoAtrapa)}
@@ -1065,22 +1129,27 @@ async function anadirPuntosManual() {
 async function anadirPuntosAtrapaManual() {
   const fechaEl = document.getElementById("inp-fecha-atrapa");
   const jugadorEl = document.getElementById("sel-jugador-atrapa");
-  const categoriaEl = document.getElementById("sel-categoria-atrapa");
-  const inputPuntos = document.getElementById("inp-puntos-atrapa");
+  const totalDiaEl = document.getElementById("inp-total-dia-atrapa");
   const inputPorcentaje = document.getElementById("inp-porcentaje-atrapa");
   const msg = document.getElementById("mensaje-atrapa");
 
-  if (!jugadorEl || !categoriaEl || !inputPuntos) return;
+  if (!jugadorEl) return;
 
   const fecha = normalizarFechaISO((fechaEl && fechaEl.value) || obtenerFechaHoy());
   const jugadorKey = jugadorEl.value;
-  const categoria = categoriaEl.value;
-  const puntosIntroducidos = Number(inputPuntos.value);
+  const respuestas = CATEGORIAS_ATRAPAR.map((cat, idx) => {
+    const inp = document.getElementById(`inp-resp-${idx}`);
+    const val = inp && inp.value !== "" ? Number(inp.value) : 0;
+    return Number.isNaN(val) ? 0 : val;
+  });
 
-  if (inputPuntos.value === "" || Number.isNaN(puntosIntroducidos)) {
-    if (msg) msg.textContent = "Escribe una cantidad de puntos válida.";
-    return;
-  }
+  const sumaRespuestas = respuestas.reduce((acc, n) => acc + n, 0);
+  const totalDiaIntroducido =
+    totalDiaEl && totalDiaEl.value !== "" && !Number.isNaN(Number(totalDiaEl.value))
+      ? Number(totalDiaEl.value)
+      : sumaRespuestas;
+  const totalDia =
+    totalDiaEl?.dataset.manual === "true" ? totalDiaIntroducido : sumaRespuestas;
 
   const porcentajeValor =
     inputPorcentaje && inputPorcentaje.value !== ""
@@ -1091,40 +1160,66 @@ async function anadirPuntosAtrapaManual() {
       ? porcentajeValor
       : null;
 
-  const totalAcumuladoJugador = sumaPuntosHechos(estadoAtrapa[jugadorKey]) + puntosIntroducidos;
+  CATEGORIAS_ATRAPAR.forEach((cat, idx) => {
+    estadoAtrapa[jugadorKey].categorias[cat] =
+      Number(estadoAtrapa[jugadorKey].categorias[cat] || 0) + respuestas[idx];
+  });
 
-  const nuevoItem = {
-    juego: "atrapa",
-    fecha,
-    jugadorKey,
-    jugadorNombre: estadoAtrapa[jugadorKey].nombre,
-    categoria,
-    puntos: puntosIntroducidos,
-    porcentaje: porcentajeValido,
-    totalAcumulado: totalAcumuladoJugador
-  };
+  estadoAtrapa[jugadorKey].totalesDiaManual[fecha] =
+    Number(estadoAtrapa[jugadorKey].totalesDiaManual[fecha] || 0) + totalDia;
 
-  estadoAtrapa[jugadorKey].categorias[categoria] =
-    Number(estadoAtrapa[jugadorKey].categorias[categoria] || 0) + puntosIntroducidos;
   if (porcentajeValido !== null) {
     estadoAtrapa[jugadorKey].porcentaje = porcentajeValido;
   }
-  estadoAtrapa.registro.push(nuevoItem);
+
+  const totalAcumuladoJugador = sumaPuntosHechos(estadoAtrapa[jugadorKey]);
+  const filasAEnviar = [];
+
+  for (let i = 0; i < CATEGORIAS_ATRAPAR.length; i++) {
+    const pts = respuestas[i];
+    if (pts !== 0 || i === CATEGORIAS_ATRAPAR.length - 1) {
+      filasAEnviar.push({
+        juego: "atrapa",
+        fecha,
+        jugadorKey,
+        jugadorNombre: estadoAtrapa[jugadorKey].nombre,
+        categoria: CATEGORIAS_ATRAPAR[i],
+        puntos: pts,
+        porcentaje: porcentajeValido,
+        totalAcumulado: totalAcumuladoJugador,
+        respuestas,
+        totalDia: filasAEnviar.length === 0 ? totalDia : 0
+      });
+    }
+  }
+
+  if (filasAEnviar.length > 0) {
+    filasAEnviar[0].totalDia = totalDia;
+    for (let k = 1; k < filasAEnviar.length; k++) {
+      filasAEnviar[k].totalDia = 0;
+    }
+  }
+
+  for (const fila of filasAEnviar) {
+    estadoAtrapa.registro.push(fila);
+  }
 
   renderizarVistaAtrapa(document.getElementById("zona-dinamica"));
   const nuevoMsg = document.getElementById("mensaje-atrapa");
   if (nuevoMsg) {
     const textoPct = porcentajeValido !== null ? ` · Mejor que el ${porcentajeValido}%` : "";
-    nuevoMsg.textContent = `✦ Guardando ${puntosIntroducidos} puntos (${formatoSoloDia(fecha)}) en ${categoria} para ${estadoAtrapa[jugadorKey].nombre}${textoPct}...`;
+    nuevoMsg.textContent = `✦ Guardando partida del ${formatoSoloDia(fecha)} para ${estadoAtrapa[jugadorKey].nombre} (Total día: ${totalDia}${textoPct})...`;
   }
 
   try {
-    await enviarAGoogleSheet(nuevoItem);
+    for (const fila of filasAEnviar) {
+      await enviarAGoogleSheet(fila);
+    }
     await cargarDesdeGoogleSheet();
     const msgFinal = document.getElementById("mensaje-atrapa");
     if (msgFinal) {
       const textoPct = porcentajeValido !== null ? ` · Mejor que el ${porcentajeValido}%` : "";
-      msgFinal.textContent = `✦ Añadidos ${puntosIntroducidos} puntos (${formatoSoloDia(fecha)}) en ${categoria} para ${estadoAtrapa[jugadorKey].nombre}${textoPct}.`;
+      msgFinal.textContent = `✦ Guardadas las 7 respuestas y total del día (${totalDia} pts) para ${estadoAtrapa[jugadorKey].nombre}${textoPct}.`;
     }
   } catch {
     const msgErr = document.getElementById("mensaje-atrapa");
