@@ -8,7 +8,8 @@ const CATEGORIAS = [
 
 const PUNTOS_INICIALES_301 = 301;
 const RUTA_FONDO_CROMO = "./fondo-cromo.jpg";
-const RUTA_DORSO_CROMO = "./dorso-cromo.jpg"; // Cambia la extensión si es .png o .webp
+const RUTA_DORSO_CROMO = "./dorso-cromo.jpg";
+const RUTA_BOLA_DESTELLO = "./bola.png";
 const RUTA_FONDO_GENERAL = "./721be0821e88ff5c25c7e2b447aa8a88.jpg";
 const GIF_JUGADOR_1 = "./ale.gif";
 const GIF_JUGADOR_2 = "./belen.gif";
@@ -268,8 +269,6 @@ function puntosRestantesJugador(jugador) {
   return calcularRecorrido301(key).restantesFinales;
 }
 
-// Determina quién va ganando en 301 en este momento:
-// menos puntos restantes gana; si empatan en restantes, gana quien tenga mayor acumulado.
 function obtenerGanadorActual301() {
   const rest1 = puntosRestantesJugador(estado301.j1);
   const rest2 = puntosRestantesJugador(estado301.j2);
@@ -372,11 +371,15 @@ function cromoVerticalHTML(jugador, colorBorde, haloPastel, esGanador = false) {
 
   const decoracionGanador = esGanador
     ? `
-      <div class="banner-ganador-301">👑 Ganando</div>
-      <span class="estrella-flotante estrella-izq">✦</span>
-      <span class="estrella-flotante estrella-der">✧</span>
-      <span class="estrella-flotante estrella-baja-izq">⋆</span>
-      <span class="estrella-flotante estrella-baja-der">✦</span>
+      <div class="corona-sola-301" aria-hidden="true">👑</div>
+      <img src="${escapeAttr(RUTA_BOLA_DESTELLO)}" alt="" class="bola-destello-cromo bola-pos-1" />
+      <img src="${escapeAttr(RUTA_BOLA_DESTELLO)}" alt="" class="bola-destello-cromo bola-pos-2" />
+      <img src="${escapeAttr(RUTA_BOLA_DESTELLO)}" alt="" class="bola-destello-cromo bola-pos-3" />
+      <img src="${escapeAttr(RUTA_BOLA_DESTELLO)}" alt="" class="bola-destello-cromo bola-pos-4" />
+      <img src="${escapeAttr(RUTA_BOLA_DESTELLO)}" alt="" class="bola-destello-cromo bola-pos-5" />
+      <img src="${escapeAttr(RUTA_BOLA_DESTELLO)}" alt="" class="bola-destello-cromo bola-pos-6" />
+      <img src="${escapeAttr(RUTA_BOLA_DESTELLO)}" alt="" class="bola-destello-cromo bola-pos-7" />
+      <img src="${escapeAttr(RUTA_BOLA_DESTELLO)}" alt="" class="bola-destello-cromo bola-pos-8" />
     `
     : "";
 
@@ -477,6 +480,43 @@ function cromoVerticalHTML(jugador, colorBorde, haloPastel, esGanador = false) {
           </div>
         </div>
       </div>
+    </div>
+  `;
+}
+
+function graficaDardosHTML() {
+  const filasGrafica = CATEGORIAS.map((cat) => {
+    const p1 = Math.max(0, Number(estado301.j1.categorias[cat] || 0));
+    const p2 = Math.max(0, Number(estado301.j2.categorias[cat] || 0));
+    const totalCat = p1 + p2;
+
+    const pct1 = totalCat > 0 ? Math.round((p1 / totalCat) * 100) : 50;
+    const pct2 = totalCat > 0 ? 100 - pct1 : 50;
+
+    let liderTexto = "Empate";
+    if (p1 > p2) liderTexto = `👑 ${estado301.j1.nombre}`;
+    else if (p2 > p1) liderTexto = `👑 ${estado301.j2.nombre}`;
+
+    return `
+      <div style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:0.9rem;font-weight:800;margin-bottom:5px;color:#3f2354;flex-wrap:wrap;">
+          <span>🎯 ${escapeHtml(cat)}</span>
+          <span style="font-size:0.82rem;color:#20634c;">${escapeHtml(estado301.j1.nombre)}: ${escapeHtml(formatoPuntos(p1))}</span>
+          <span style="font-size:0.82rem;color:#94346c;">${escapeHtml(estado301.j2.nombre)}: ${escapeHtml(formatoPuntos(p2))}</span>
+          <span style="font-size:0.82rem;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,0.72);border:1px solid rgba(180,140,205,0.45);">${escapeHtml(liderTexto)}</span>
+        </div>
+        <div style="display:flex;height:14px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,0.65);border:1.5px solid rgba(180,140,205,0.45);">
+          <div style="width:${pct1}%;background:linear-gradient(90deg,#7fd4ae,#a8ebd0);transition:width 0.4s ease;"></div>
+          <div style="width:${pct2}%;background:linear-gradient(90deg,#f5b8d8,#e69bc4);transition:width 0.4s ease;"></div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  return `
+    <div style="background:linear-gradient(135deg,rgba(245,222,242,0.9),rgba(220,244,232,0.9));border:2px solid rgba(184,148,206,0.48);border-radius:22px;padding:16px;margin-bottom:18px;box-shadow:0 8px 20px rgba(136,106,162,0.14);">
+      <h3 style="margin:0 0 12px 0;font-size:1.05rem;color:#572f6b;">✦ Quién suele clavarla antes por dardo</h3>
+      ${filasGrafica}
     </div>
   `;
 }
@@ -605,7 +645,7 @@ function renderizarVista301(contenedor) {
 
   contenedor.innerHTML = `
     <div style="margin-top:18px;text-align:left;">
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px;margin-bottom:22px;padding-top:10px;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px;margin-bottom:22px;padding-top:14px;">
         ${cromoVerticalHTML(estado301.j1, "#8ed8b6", "rgba(142, 216, 182, 0.55)", mostrarJ1)}
         ${cromoVerticalHTML(estado301.j2, "#ecadd0", "rgba(236, 173, 208, 0.55)", mostrarJ2)}
       </div>
@@ -631,6 +671,7 @@ function renderizarVista301(contenedor) {
         <p id="mensaje-301" style="margin:10px 0 0 0;min-height:18px;font-size:0.88rem;font-weight:700;color:#236650;"></p>
       </div>
 
+      ${graficaDardosHTML()}
       ${recuentoDardosHTML()}
       ${registroDiasHTML()}
     </div>
