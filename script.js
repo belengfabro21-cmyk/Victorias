@@ -1130,72 +1130,132 @@ function graficaCategoriasAtrapaHTML(estadoJuego) {
   if (!temas.length) {
     return `
       <div style="background:linear-gradient(135deg,rgba(220,244,232,0.92),rgba(245,222,242,0.92));border:2px solid rgba(184,148,206,0.54);border-radius:22px;padding:16px;margin-bottom:18px;box-shadow:0 8px 20px rgba(136,106,162,0.14);">
-        <h3 style="margin:0 0 8px 0;font-size:1.05rem;color:#572f6b;">✦ Gráfica por categorías</h3>
+        <h3 style="margin:0 0 8px 0;font-size:1.05rem;color:#572f6b;">✦ Gráfica por categorías (puntos)</h3>
         <div style="font-size:0.92rem;color:#56386b;">
-          Arrastra las preguntas de un día a sus categorías y guarda para ver la comparativa visual entre ${escapeHtml(estadoJuego.j1.nombre)} y ${escapeHtml(estadoJuego.j2.nombre)}.
+          Arrastra las preguntas de un día a sus categorías y guarda para ver la gráfica de araña de puntos entre ${escapeHtml(estadoJuego.j1.nombre)} (verde) y ${escapeHtml(estadoJuego.j2.nombre)} (morado).
         </div>
       </div>
     `;
   }
 
-  const maxPuntosGlobal = Math.max(
-    1,
-    ...temas.flatMap((t) => [stats[t].j1.puntos, stats[t].j2.puntos])
-  );
-
-  const tarjetasTemas = temas.map((tema) => {
-    const s1 = stats[tema].j1;
-    const s2 = stats[tema].j2;
-    const ancho1 = Math.round((s1.puntos / maxPuntosGlobal) * 100);
-    const ancho2 = Math.round((s2.puntos / maxPuntosGlobal) * 100);
-
-    let liderTexto = "Empate";
-    let liderColor = "#572f6b";
-    if (s1.puntos > s2.puntos) {
-      liderTexto = `Mejor: ${estadoJuego.j1.nombre}`;
-      liderColor = "#20634c";
-    } else if (s2.puntos > s1.puntos) {
-      liderTexto = `Mejor: ${estadoJuego.j2.nombre}`;
-      liderColor = "#94346c";
-    }
-
+  if (temas.length < 3) {
     return `
-      <div style="background:rgba(255,255,255,0.78);border:1.5px solid rgba(184,148,206,0.48);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span style="font-weight:800;font-size:0.98rem;color:#3b2454;">${escapeHtml(tema)}</span>
-          <span style="font-weight:800;font-size:0.82rem;color:${liderColor};background:rgba(255,255,255,0.9);padding:3px 10px;border-radius:12px;border:1px solid rgba(184,148,206,0.4);">
-            ${escapeHtml(liderTexto)}
-          </span>
-        </div>
-
-        <div style="display:flex;flex-direction:column;gap:4px;">
-          <div style="display:flex;justify-content:space-between;font-size:0.84rem;font-weight:800;color:#20634c;">
-            <span>${escapeHtml(estadoJuego.j1.nombre)} · ${escapeHtml(formatoPuntos(s1.puntos))}</span>
-            <span>${s1.aciertos} aciertos · ${s1.fallos} fallos</span>
-          </div>
-          <div style="width:100%;height:12px;background:rgba(142,216,182,0.25);border-radius:999px;overflow:hidden;">
-            <div style="width:${ancho1}%;height:100%;background:linear-gradient(90deg,#6bc99f,#20634c);border-radius:999px;transition:width 0.35s ease;"></div>
-          </div>
-        </div>
-
-        <div style="display:flex;flex-direction:column;gap:4px;">
-          <div style="display:flex;justify-content:space-between;font-size:0.84rem;font-weight:800;color:#94346c;">
-            <span>${escapeHtml(estadoJuego.j2.nombre)} · ${escapeHtml(formatoPuntos(s2.puntos))}</span>
-            <span>${s2.aciertos} aciertos · ${s2.fallos} fallos</span>
-          </div>
-          <div style="width:100%;height:12px;background:rgba(236,173,208,0.28);border-radius:999px;overflow:hidden;">
-            <div style="width:${ancho2}%;height:100%;background:linear-gradient(90deg,#ea92c2,#94346c);border-radius:999px;transition:width 0.35s ease;"></div>
-          </div>
+      <div style="background:linear-gradient(135deg,rgba(220,244,232,0.92),rgba(245,222,242,0.92));border:2px solid rgba(184,148,206,0.54);border-radius:22px;padding:16px;margin-bottom:18px;box-shadow:0 8px 20px rgba(136,106,162,0.14);">
+        <h3 style="margin:0 0 8px 0;font-size:1.05rem;color:#572f6b;">✦ Gráfico de araña de puntos por categorías</h3>
+        <div style="font-size:0.92rem;color:#56386b;">
+          Asigna al menos <strong>3 categorías distintas</strong> con puntuaciones para dibujar el gráfico radial (llevas ${temas.length}).
         </div>
       </div>
     `;
+  }
+
+  const size = 420;
+  const cx = size / 2;
+  const cy = size / 2;
+  const radioMax = 135;
+  const niveles = 4;
+  const totalEjes = temas.length;
+
+  const maxPuntosGlobal = Math.max(
+    10,
+    ...temas.flatMap((t) => [
+      Number(stats[t].j1.puntos || 0),
+      Number(stats[t].j2.puntos || 0)
+    ])
+  );
+
+  const puntoPolar = (idx, ratio) => {
+    const angulo = -Math.PI / 2 + (idx * 2 * Math.PI) / totalEjes;
+    const r = radioMax * Math.max(0, Math.min(1, ratio));
+    return {
+      x: cx + Math.cos(angulo) * r,
+      y: cy + Math.sin(angulo) * r
+    };
+  };
+
+  const anillosSVG = Array.from({ length: niveles }, (_, n) => {
+    const frac = (n + 1) / niveles;
+    const pts = temas
+      .map((_, idx) => {
+        const p = puntoPolar(idx, frac);
+        return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+      })
+      .join(" ");
+    return `<polygon points="${pts}" fill="none" stroke="rgba(136, 106, 162, 0.25)" stroke-width="1.2" />`;
   }).join("");
+
+  const ejesYEtiquetasSVG = temas
+    .map((tema, idx) => {
+      const extremo = puntoPolar(idx, 1);
+      const etiquetaPos = puntoPolar(idx, 1.23);
+      const p1 = Number(stats[tema].j1.puntos || 0);
+      const p2 = Number(stats[tema].j2.puntos || 0);
+
+      let anchor = "middle";
+      if (etiquetaPos.x < cx - 18) anchor = "end";
+      else if (etiquetaPos.x > cx + 18) anchor = "start";
+
+      return `
+        <line x1="${cx}" y1="${cy}" x2="${extremo.x.toFixed(1)}" y2="${extremo.y.toFixed(1)}"
+          stroke="rgba(136, 106, 162, 0.32)" stroke-width="1.2" />
+        <text x="${etiquetaPos.x.toFixed(1)}" y="${etiquetaPos.y.toFixed(1)}"
+          text-anchor="${anchor}" dominant-baseline="middle"
+          fill="#3b2454" font-size="11.5" font-weight="800">
+          ${escapeHtml(tema)} (${p1} · ${p2} pts)
+        </text>
+      `;
+    })
+    .join("");
+
+  const construirPoligonoPuntos = (jugadorKey, strokeColor, fillColor) => {
+    const puntos = temas.map((tema, idx) => {
+      const val = Number(stats[tema][jugadorKey].puntos || 0);
+      return puntoPolar(idx, val / maxPuntosGlobal);
+    });
+    const polyStr = puntos.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+    const circulos = puntos
+      .map(
+        (p) =>
+          `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="${strokeColor}" stroke="#ffffff" stroke-width="1.5" />`
+      )
+      .join("");
+
+    return `
+      <polygon points="${polyStr}" fill="${fillColor}" stroke="${strokeColor}" stroke-width="2.5" />
+      ${circulos}
+    `;
+  };
+
+  // Ale en verde y Belén en morado
+  const poligonoAleVerde = construirPoligonoPuntos(
+    "j1",
+    "#1b7a54",
+    "rgba(72, 199, 142, 0.34)"
+  );
+  const poligonoBelenMorado = construirPoligonoPuntos(
+    "j2",
+    "#6d28d9",
+    "rgba(167, 139, 250, 0.36)"
+  );
 
   return `
     <div style="background:linear-gradient(135deg,rgba(220,244,232,0.92),rgba(245,222,242,0.92));border:2px solid rgba(184,148,206,0.54);border-radius:22px;padding:16px;margin-bottom:18px;box-shadow:0 8px 20px rgba(136,106,162,0.14);">
-      <h3 style="margin:0 0 12px 0;font-size:1.05rem;color:#572f6b;">✦ Quién es mejor en cada categoría</h3>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;">
-        ${tarjetasTemas}
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+        <h3 style="margin:0;font-size:1.05rem;color:#572f6b;">✦ Gráfico de araña de puntos por categorías</h3>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:0.86rem;font-weight:800;">
+          <span style="color:#1b7a54;">● ${escapeHtml(estadoJuego.j1.nombre)} (puntos)</span>
+          <span style="color:#6d28d9;">● ${escapeHtml(estadoJuego.j2.nombre)} (puntos)</span>
+          <span style="color:#574269;">Máx. eje: ${maxPuntosGlobal} pts</span>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:center;align-items:center;background:rgba(255,255,255,0.74);border:1.5px solid rgba(184,148,206,0.42);border-radius:18px;padding:8px;overflow-x:auto;">
+        <svg viewBox="-65 -25 ${size + 130} ${size + 50}" style="width:100%;max-width:480px;height:auto;display:block;">
+          ${anillosSVG}
+          ${ejesYEtiquetasSVG}
+          ${poligonoAleVerde}
+          ${poligonoBelenMorado}
+        </svg>
       </div>
     </div>
   `;
