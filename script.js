@@ -1098,3 +1098,153 @@ async function anadirPuntosManual() {
   const msg = document.getElementById("mensaje-301");
 
   if (!jugadorEl) return;
+
+  const fecha = normalizarFechaISO((fechaEl && fechaEl.value) || obtenerFechaHoy());
+  const jugadorKey = jugadorEl.value === "j2" ? "j2" : "j1";
+
+  const dardosRaw = CATEGORIAS_301.map((_, idx) => {
+    const inp = document.getElementById(`inp-dardo-301-${idx}`);
+    return inp ? inp.value : "";
+  });
+
+  const hayAlgunValor = dardosRaw.some((v) => v !== "" && !Number.isNaN(Number(v)));
+  if (!hayAlgunValor) {
+    if (msg) msg.textContent = "Escribe los puntos de al menos un dardo.";
+    return;
+  }
+
+  const restantesBase = puntosRestantesJugador(estado301[jugadorKey]);
+  const simulacion = simularTiradas301(restantesBase, dardosRaw);
+
+  const dardosEfectivos = simulacion.pasos.map((p) => p.efectivo);
+  dardosEfectivos.forEach((pts, idx) => {
+    const cat = CATEGORIAS_301[idx];
+    estado301[jugadorKey].categorias[cat] =
+      Number(estado301[jugadorKey].categorias[cat] || 0) + pts;
+  });
+
+  const totalAcumuladoJugador = sumaPuntosHechos(estado301[jugadorKey]);
+
+  const filaUnica = {
+    juego: "301",
+    fecha,
+    jugadorKey,
+    jugadorNombre: estado301[jugadorKey].nombre,
+    dardos: dardosEfectivos,
+    puntos: simulacion.sumaEfectiva,
+    totalAcumulado: totalAcumuladoJugador,
+    puntosRestantes: simulacion.restantesFinales
+  };
+
+  estado301.registro.push(filaUnica);
+  const nulasCount = simulacion.pasos.filter((p) => p.nula).length;
+
+  renderizarVista301(document.getElementById("zona-dinamica"));
+  const nuevoMsg = document.getElementById("mensaje-301");
+  if (nuevoMsg) {
+    nuevoMsg.textContent = `✦ Guardando ronda de 5 dardos (${formatoSoloDia(fecha)}) para ${estado301[jugadorKey].nombre}...`;
+  }
+
+  try {
+    await enviarAGoogleSheet(filaUnica);
+    await cargarDesdeGoogleSheet();
+    const msgFinal = document.getElementById("mensaje-301");
+    if (msgFinal) {
+      const avisoNulas = nulasCount > 0 ? ` (${nulasCount} ${nulasCount === 1 ? "dardo nulo" : "dardos nulos"})` : "";
+      msgFinal.textContent = `✦ Guardada en 1 sola fila para ${estado301[jugadorKey].nombre}: sumados ${formatoPuntos(simulacion.sumaEfectiva)}, quedan ${formatoPuntos(simulacion.restantesFinales)}${avisoNulas}.`;
+    }
+  } catch {
+    const msgErr = document.getElementById("mensaje-301");
+    if (msgErr) {
+      msgErr.textContent = "No se pudo sincronizar con Google Sheets en este momento.";
+    }
+  }
+}
+
+async function anadirPuntosAtrapaManual() {
+  const fechaEl = document.getElementById("inp-fecha-atrapa");
+  const jugadorEl = document.getElementById("sel-jugador-atrapa");
+  const inputPorcentaje = document.getElementById("inp-porcentaje-atrapa");
+
+  if (!jugadorEl) return;
+
+  const fecha = normalizarFechaISO((fechaEl && fechaEl.value) || obtenerFechaHoy());
+  const jugadorKey = jugadorEl.value === "j2" ? "j2" : "j1";
+  const respuestas = CATEGORIAS_ATRAPAR.map((_, idx) => {
+    const inp = document.getElementById(`inp-resp-${idx}`);
+    const val = inp && inp.value !== "" ? Number(inp.value) : 0;
+    return Number.isNaN(val) ? 0 : val;
+  });
+
+  const totalDia = respuestas.reduce((acc, n) => acc + n, 0);
+
+  const porcentajeValor =
+    inputPorcentaje && inputPorcentaje.value !== ""
+      ? Number(inputPorcentaje.value)
+      : null;
+  const porcentajeValido =
+    porcentajeValor !== null && !Number.isNaN(porcentajeValor)
+      ? porcentajeValor
+      : null;
+
+  CATEGORIAS_ATRAPAR.forEach((cat, idx) => {
+    estadoAtrapa[jugadorKey].categorias[cat] =
+      Number(estadoAtrapa[jugadorKey].categorias[cat] || 0) + respuestas[idx];
+  });
+
+  if (porcentajeValido !== null) {
+    estadoAtrapa[jugadorKey].porcentaje = porcentajeValido;
+  }
+
+  const totalAcumuladoJugador = sumaPuntosHechos(estadoAtrapa[jugadorKey]);
+
+  const filaUnica = {
+    juego: "atrapa",
+    fecha,
+    jugadorKey,
+    jugadorNombre: estadoAtrapa[jugadorKey].nombre,
+    puntos: totalDia,
+    porcentaje: porcentajeValido,
+    totalAcumulado: totalAcumuladoJugador,
+    respuestas,
+    totalDia
+  };
+
+  estadoAtrapa.registro.push(filaUnica);
+
+  renderizarVistaAtrapa(document.getElementById("zona-dinamica"));
+
+  try {
+    await enviarAGoogleSheet(filaUnica);
+    await cargarDesdeGoogleSheet();
+  } catch (err) {
+    console.error("Error sincronizando con Google Sheets:", err);
+  }
+}
+
+function inicializarInicio() {
+  const tarjeta = document.getElementById("tarjeta-contenido");
+  const zonaDinamica = document.getElementById("zona-dinamica");
+  if (tarjeta) {
+    tarjeta.style.maxWidth = "760px";
+    tarjeta.style.width = "100%";
+  }
+  if (zonaDinamica) {
+    renderizarInicio(zonaDinamica);
+  }
+}
+
+inicializarInicio();
+cargarDesdeGoogleSheet();
+
+function escapeHtml(texto) {
+  return String(texto)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function escapeAttr(texto) {
+  return escapeHtml(texto).replaceAll("'", "&#39;");
+}
