@@ -428,7 +428,6 @@ function cambiarApartado(clave, botonPulsado) {
     botonPulsado.classList.add("activo");
   }
 }
-
 function cromoVerticalHTML(jugador, colorBorde, haloPastel, esGanador = false) {
   const totalAcumulado = sumaPuntosHechos(jugador);
   const restantes = puntosRestantesJugador(jugador);
