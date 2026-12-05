@@ -172,10 +172,7 @@ function crearEstadoJuego(registroLista, categoriasLista, juegoObjetivo = null) 
       item.jugadorKey === "j2" || nombreTexto.toLowerCase().includes("bel")
         ? "j2"
         : "j1";
-    const categoria = categoriasLista.includes(item.categoria)
-      ? item.categoria
-      : categoriasLista[0];
-    const puntos = Number(item.puntos || 0);
+
     const porcentajeRaw =
       item.porcentaje !== undefined && item.porcentaje !== null && item.porcentaje !== ""
         ? Number(item.porcentaje)
@@ -185,22 +182,54 @@ function crearEstadoJuego(registroLista, categoriasLista, juegoObjetivo = null) 
         ? porcentajeRaw
         : null;
 
-    estado[jugadorKey].categorias[categoria] =
-      Number(estado[jugadorKey].categorias[categoria] || 0) + puntos;
-
     if (porcentaje !== null) {
       estado[jugadorKey].porcentaje = porcentaje;
     }
 
-    estado.registro.push({
-      fecha,
-      jugadorKey,
-      jugadorNombre: estado[jugadorKey].nombre,
-      categoria,
-      puntos,
-      porcentaje,
-      juego: item.juego || juegoObjetivo || "301"
-    });
+    const tieneRespuestasArray = Array.isArray(item.respuestas) && item.respuestas.some(
+      (r) => r !== null && r !== undefined && r !== ""
+    );
+
+    if ((juegoObjetivo === "atrapa" || item.juego === "atrapa") && tieneRespuestasArray) {
+      const totalFila =
+        item.totalDia !== undefined && item.totalDia !== null && item.totalDia !== ""
+          ? Number(item.totalDia)
+          : item.respuestas.reduce((acc, r) => acc + Number(r || 0), 0);
+
+      CATEGORIAS_ATRAPAR.forEach((cat, idx) => {
+        const valCat = Number(item.respuestas[idx] || 0);
+        estado[jugadorKey].categorias[cat] =
+          Number(estado[jugadorKey].categorias[cat] || 0) + valCat;
+      });
+
+      estado.registro.push({
+        fecha,
+        jugadorKey,
+        jugadorNombre: estado[jugadorKey].nombre,
+        categoria: "7 respuestas",
+        puntos: Number(totalFila || 0),
+        porcentaje,
+        juego: "atrapa"
+      });
+    } else {
+      const categoria = categoriasLista.includes(item.categoria)
+        ? item.categoria
+        : categoriasLista[0];
+      const puntos = Number(item.puntos || 0);
+
+      estado[jugadorKey].categorias[categoria] =
+        Number(estado[jugadorKey].categorias[categoria] || 0) + puntos;
+
+      estado.registro.push({
+        fecha,
+        jugadorKey,
+        jugadorNombre: estado[jugadorKey].nombre,
+        categoria,
+        puntos,
+        porcentaje,
+        juego: item.juego || juegoObjetivo || "301"
+      });
+    }
   }
 
   return estado;
@@ -270,40 +299,58 @@ function sumaPuntosHechos(jugador) {
   );
 }
 
+function simularTiradas301(restantesIniciales, valoresDardos) {
+  let restantes = Number(restantesIniciales ?? PUNTOS_INICIALES_301);
+  let sumaEfectiva = 0;
+
+  const pasos = CATEGORIAS_301.map((cat, idx) => {
+    const raw = valoresDardos[idx];
+    const introducido = raw === "" || raw === null || raw === undefined || Number.isNaN(Number(raw))
+      ? 0
+      : Number(raw);
+    const antes = restantes;
+    const nula = introducido > restantes;
+    const efectivo = nula ? 0 : introducido;
+
+    restantes = Math.max(0, restantes - efectivo);
+    sumaEfectiva += efectivo;
+
+    return {
+      categoria: cat,
+      introducido,
+      efectivo,
+      nula,
+      restantesAntes: antes,
+      restantesDespues: restantes
+    };
+  });
+
+  return {
+    pasos,
+    sumaEfectiva,
+    restantesFinales: restantes
+  };
+}
+
 function calcularRecorrido301(jugadorKey) {
-  let restantes = PUNTOS_INICIALES_301;
+  const valores = CATEGORIAS_301.map((cat) =>
+    Number(estado301[jugadorKey].categorias[cat] || 0)
+  );
+  const simulacion = simularTiradas301(PUNTOS_INICIALES_301, valores);
   const porCategoria = Object.fromEntries(
-    CATEGORIAS_301.map((cat) => [
-      cat,
+    simulacion.pasos.map((p) => [
+      p.categoria,
       {
-        anotado: 0,
-        restantesAntes: PUNTOS_INICIALES_301,
-        restantesDespues: PUNTOS_INICIALES_301
+        anotado: p.efectivo,
+        nula: p.nula,
+        restantesAntes: p.restantesAntes,
+        restantesDespues: p.restantesDespues
       }
     ])
   );
 
-  for (const cat of CATEGORIAS_301) {
-    const ptsCat = Number(estado301[jugadorKey].categorias[cat] || 0);
-    const antes = restantes;
-    if (ptsCat <= restantes) {
-      restantes = restantes - ptsCat;
-      porCategoria[cat] = {
-        anotado: ptsCat,
-        restantesAntes: antes,
-        restantesDespues: restantes
-      };
-    } else {
-      porCategoria[cat] = {
-        anotado: 0,
-        restantesAntes: antes,
-        restantesDespues: antes
-      };
-    }
-  }
-
   return {
-    restantesFinales: restantes,
+    restantesFinales: simulacion.restantesFinales,
     porCategoria
   };
 }
@@ -435,8 +482,7 @@ function formatoPuntos(num) {
 function renderizarInicio(contenedor) {
   contenedor.innerHTML = `
     <div style="margin-top: 20px; text-align: left; display: grid; gap: 18px;">
-      <div class="bocadillo-red-cazamariposas" style="
-        background-color: rgba(232, 246, 239, 0.94);
+      <div class="bocadillo-fondo-suave" style="
         border: 2px solid rgba(184, 148, 206, 0.54);
         border-radius: 22px;
         padding: 18px 22px;
@@ -465,8 +511,7 @@ function renderizarInicio(contenedor) {
         </ol>
       </div>
 
-      <div class="bocadillo-red-cazamariposas" style="
-        background-color: rgba(236, 229, 248, 0.94);
+      <div class="bocadillo-fondo-suave" style="
         border: 2px solid rgba(184, 148, 206, 0.54);
         border-radius: 22px;
         padding: 18px 22px;
@@ -660,35 +705,64 @@ function cromoVerticalHTML(jugador, diasGanados, iconoDorso, colorBorde, haloPas
   `;
 }
 
+function recalcularResumen301Formulario() {
+  const jugadorEl = document.getElementById("sel-jugador-301");
+  const resumenTxt = document.getElementById("txt-restantes-301");
+  if (!jugadorEl || !resumenTxt) return;
+
+  const jugadorKey = jugadorEl.value === "j2" ? "j2" : "j1";
+  const restantesBase = puntosRestantesJugador(estado301[jugadorKey]);
+  const valores = CATEGORIAS_301.map((_, idx) => {
+    const inp = document.getElementById(`inp-dardo-301-${idx}`);
+    return inp && inp.value !== "" ? Number(inp.value) : 0;
+  });
+
+  const sim = simularTiradas301(restantesBase, valores);
+  const nulas = sim.pasos.filter((p) => p.nula).length;
+  resumenTxt.textContent =
+    nulas > 0
+      ? `${formatoPuntos(sim.restantesFinales)} (${nulas} ${nulas === 1 ? "dardo nulo" : "dardos nulos"})`
+      : formatoPuntos(sim.restantesFinales);
+}
+
 function formulario301HTML() {
   const opcionesJugador = `
     <option value="j1">${escapeHtml(estado301.j1.nombre)}</option>
     <option value="j2">${escapeHtml(estado301.j2.nombre)}</option>
   `;
 
-  const opcionesCategoria = CATEGORIAS_301.map(
-    (cat) => `<option value="${escapeAttr(cat)}">${escapeHtml(cat)}</option>`
-  ).join("");
+  const restantesInicialesJ1 = puntosRestantesJugador(estado301.j1);
+
+  const camposDardos = CATEGORIAS_301.map((cat, idx) => `
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:0.82rem;font-weight:800;color:#452757;">
+      <span>${escapeHtml(cat)}</span>
+      <input id="inp-dardo-301-${idx}" type="number" step="any" placeholder="0" oninput="recalcularResumen301Formulario()"
+        style="padding:7px 10px;border-radius:12px;border:1.5px solid #bfa0dc;background:#fcf9fd;color:#3a224f;font-weight:700;" />
+    </label>
+  `).join("");
 
   return `
     <div style="background:linear-gradient(135deg,rgba(225,214,246,0.9),rgba(220,244,232,0.9));border:2px solid rgba(184,148,206,0.48);border-radius:22px;padding:16px;margin-bottom:18px;box-shadow:0 8px 20px rgba(136,106,162,0.14);">
-      <h3 style="margin:0 0 12px 0;font-size:1.05rem;color:#572f6b;">♡ Añadir puntuación</h3>
-      <div style="display:flex;flex-wrap:wrap;gap:9px;align-items:center;">
+      <h3 style="margin:0 0 12px 0;font-size:1.05rem;color:#572f6b;">♡ Añadir puntuación de la ronda (5 dardos)</h3>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;">
         <input id="inp-fecha-301" type="date" value="${escapeAttr(obtenerFechaHoy())}"
           style="padding:8px 11px;border-radius:14px;border:1.5px solid #bfa0dc;background:#fcf9fd;color:#3a224f;" />
-        <select id="sel-jugador-301" style="padding:8px 11px;border-radius:14px;border:1.5px solid #bfa0dc;background:#fcf9fd;color:#3a224f;">
+        <select id="sel-jugador-301" onchange="recalcularResumen301Formulario()" style="padding:8px 11px;border-radius:14px;border:1.5px solid #bfa0dc;background:#fcf9fd;color:#3a224f;">
           ${opcionesJugador}
         </select>
-        <select id="sel-categoria-301" style="padding:8px 11px;border-radius:14px;border:1.5px solid #bfa0dc;background:#fcf9fd;color:#3a224f;">
-          ${opcionesCategoria}
-        </select>
-        <input id="inp-puntos-301" type="number" step="any" placeholder="Puntos"
-          style="width:110px;padding:8px 11px;border-radius:14px;border:1.5px solid #bfa0dc;background:#fcf9fd;color:#3a224f;" />
-        <button type="button" class="btn-destello" onclick="anadirPuntosManual()"
-          style="padding:9px 18px;border-radius:14px;border:1.5px solid #b48bd8;background:linear-gradient(135deg,#a8e2c6 0%,#f0b8d6 55%,#cbb7f2 100%);color:#2b163b;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(154,118,178,0.25);">
-          ✦ Guardar puntos
-        </button>
+        <div style="padding:8px 13px;border-radius:14px;border:1.5px solid #8ed8b6;background:#f4fcf8;color:#165b45;font-size:0.88rem;font-weight:800;">
+          Restantes tras ronda: <span id="txt-restantes-301">${escapeHtml(formatoPuntos(restantesInicialesJ1))}</span>
+        </div>
       </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:9px;margin-bottom:12px;">
+        ${camposDardos}
+      </div>
+
+      <button type="button" class="btn-destello" onclick="anadirPuntosManual()"
+        style="padding:9px 18px;border-radius:14px;border:1.5px solid #b48bd8;background:linear-gradient(135deg,#a8e2c6 0%,#f0b8d6 55%,#cbb7f2 100%);color:#2b163b;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(154,118,178,0.25);">
+        ✦ Guardar los 5 dardos
+      </button>
       <p id="mensaje-301" style="margin:10px 0 0 0;min-height:18px;font-size:0.88rem;font-weight:700;color:#236650;"></p>
     </div>
   `;
@@ -995,59 +1069,66 @@ function renderizarVistaAtrapa(contenedor) {
 async function anadirPuntosManual() {
   const fechaEl = document.getElementById("inp-fecha-301");
   const jugadorEl = document.getElementById("sel-jugador-301");
-  const categoriaEl = document.getElementById("sel-categoria-301");
-  const inputPuntos = document.getElementById("inp-puntos-301");
   const msg = document.getElementById("mensaje-301");
 
-  if (!jugadorEl || !categoriaEl || !inputPuntos) return;
+  if (!jugadorEl) return;
 
   const fecha = normalizarFechaISO((fechaEl && fechaEl.value) || obtenerFechaHoy());
-  const jugadorKey = jugadorEl.value;
-  const categoria = categoriaEl.value;
-  const puntosIntroducidos = Number(inputPuntos.value);
+  const jugadorKey = jugadorEl.value === "j2" ? "j2" : "j1";
 
-  if (inputPuntos.value === "" || Number.isNaN(puntosIntroducidos)) {
-    if (msg) msg.textContent = "Escribe una cantidad de puntos válida.";
+  const dardosRaw = CATEGORIAS_301.map((_, idx) => {
+    const inp = document.getElementById(`inp-dardo-301-${idx}`);
+    return inp ? inp.value : "";
+  });
+
+  const hayAlgunValor = dardosRaw.some((v) => v !== "" && !Number.isNaN(Number(v)));
+  if (!hayAlgunValor) {
+    if (msg) msg.textContent = "Escribe los puntos de al menos un dardo.";
     return;
   }
 
-  const restantesActuales = puntosRestantesJugador(estado301[jugadorKey]);
-  const tiradaNula = puntosIntroducidos > restantesActuales;
-  const puntosEfectivos = tiradaNula ? 0 : puntosIntroducidos;
-  const totalAcumuladoJugador = sumaPuntosHechos(estado301[jugadorKey]) + puntosEfectivos;
-  const puntosRestantesDespues = Math.max(0, restantesActuales - puntosEfectivos);
+  const restantesBase = puntosRestantesJugador(estado301[jugadorKey]);
+  const simulacion = simularTiradas301(restantesBase, dardosRaw);
+  let acumuladoActual = sumaPuntosHechos(estado301[jugadorKey]);
+  const filasAEnviar = [];
 
-  const nuevoItem = {
-    juego: "301",
-    fecha,
-    jugadorKey,
-    jugadorNombre: estado301[jugadorKey].nombre,
-    categoria,
-    puntos: puntosEfectivos,
-    totalAcumulado: totalAcumuladoJugador,
-    puntosRestantes: puntosRestantesDespues
-  };
+  for (const paso of simulacion.pasos) {
+    acumuladoActual += paso.efectivo;
+    estado301[jugadorKey].categorias[paso.categoria] =
+      Number(estado301[jugadorKey].categorias[paso.categoria] || 0) + paso.efectivo;
 
-  estado301[jugadorKey].categorias[categoria] =
-    Number(estado301[jugadorKey].categorias[categoria] || 0) + puntosEfectivos;
-  estado301.registro.push(nuevoItem);
+    const filaItem = {
+      juego: "301",
+      fecha,
+      jugadorKey,
+      jugadorNombre: estado301[jugadorKey].nombre,
+      categoria: paso.categoria,
+      puntos: paso.efectivo,
+      totalAcumulado: acumuladoActual,
+      puntosRestantes: paso.restantesDespues
+    };
+
+    estado301.registro.push(filaItem);
+    filasAEnviar.push(filaItem);
+  }
+
+  const nulasCount = simulacion.pasos.filter((p) => p.nula).length;
 
   renderizarVista301(document.getElementById("zona-dinamica"));
   const nuevoMsg = document.getElementById("mensaje-301");
   if (nuevoMsg) {
-    nuevoMsg.textContent = tiradaNula
-      ? `✦ Tirada nula para ${estado301[jugadorKey].nombre}: ${puntosIntroducidos} superan los ${restantesActuales} puntos que te quedaban. Sigues con ${restantesActuales} puntos.`
-      : `✦ Guardando ${puntosEfectivos} puntos (${formatoSoloDia(fecha)}) en ${categoria} para ${estado301[jugadorKey].nombre}...`;
+    nuevoMsg.textContent = `✦ Guardando los 5 dardos (${formatoSoloDia(fecha)}) para ${estado301[jugadorKey].nombre}...`;
   }
 
   try {
-    await enviarAGoogleSheet(nuevoItem);
+    for (const fila of filasAEnviar) {
+      await enviarAGoogleSheet(fila);
+    }
     await cargarDesdeGoogleSheet();
     const msgFinal = document.getElementById("mensaje-301");
     if (msgFinal) {
-      msgFinal.textContent = tiradaNula
-        ? `✦ Tirada nula para ${estado301[jugadorKey].nombre}: ${puntosIntroducidos} superan los ${restantesActuales} puntos que te quedaban. Sigues con ${restantesActuales} puntos.`
-        : `✦ Añadidos ${puntosEfectivos} puntos (${formatoSoloDia(fecha)}) en ${categoria} para ${estado301[jugadorKey].nombre}.`;
+      const avisoNulas = nulasCount > 0 ? ` (${nulasCount} ${nulasCount === 1 ? "dardo nulo" : "dardos nulos"})` : "";
+      msgFinal.textContent = `✦ Ronda guardada para ${estado301[jugadorKey].nombre}: sumados ${formatoPuntos(simulacion.sumaEfectiva)}, quedan ${formatoPuntos(simulacion.restantesFinales)}${avisoNulas}.`;
     }
   } catch {
     const msgErr = document.getElementById("mensaje-301");
@@ -1066,8 +1147,8 @@ async function anadirPuntosAtrapaManual() {
   if (!jugadorEl) return;
 
   const fecha = normalizarFechaISO((fechaEl && fechaEl.value) || obtenerFechaHoy());
-  const jugadorKey = jugadorEl.value;
-  const respuestas = CATEGORIAS_ATRAPAR.map((cat, idx) => {
+  const jugadorKey = jugadorEl.value === "j2" ? "j2" : "j1";
+  const respuestas = CATEGORIAS_ATRAPAR.map((_, idx) => {
     const inp = document.getElementById(`inp-resp-${idx}`);
     const val = inp && inp.value !== "" ? Number(inp.value) : 0;
     return Number.isNaN(val) ? 0 : val;
@@ -1094,29 +1175,21 @@ async function anadirPuntosAtrapaManual() {
   }
 
   const totalAcumuladoJugador = sumaPuntosHechos(estadoAtrapa[jugadorKey]);
-  const filasAEnviar = [];
 
-  for (let i = 0; i < CATEGORIAS_ATRAPAR.length; i++) {
-    const pts = respuestas[i];
-    if (pts !== 0 || i === CATEGORIAS_ATRAPAR.length - 1) {
-      filasAEnviar.push({
-        juego: "atrapa",
-        fecha,
-        jugadorKey,
-        jugadorNombre: estadoAtrapa[jugadorKey].nombre,
-        categoria: CATEGORIAS_ATRAPAR[i],
-        puntos: pts,
-        porcentaje: porcentajeValido,
-        totalAcumulado: totalAcumuladoJugador,
-        respuestas,
-        totalDia
-      });
-    }
-  }
+  const filaUnica = {
+    juego: "atrapa",
+    fecha,
+    jugadorKey,
+    jugadorNombre: estadoAtrapa[jugadorKey].nombre,
+    categoria: "7 respuestas",
+    puntos: totalDia,
+    porcentaje: porcentajeValido,
+    totalAcumulado: totalAcumuladoJugador,
+    respuestas,
+    totalDia
+  };
 
-  for (const fila of filasAEnviar) {
-    estadoAtrapa.registro.push(fila);
-  }
+  estadoAtrapa.registro.push(filaUnica);
 
   renderizarVistaAtrapa(document.getElementById("zona-dinamica"));
   const nuevoMsg = document.getElementById("mensaje-atrapa");
@@ -1126,14 +1199,12 @@ async function anadirPuntosAtrapaManual() {
   }
 
   try {
-    for (const fila of filasAEnviar) {
-      await enviarAGoogleSheet(fila);
-    }
+    await enviarAGoogleSheet(filaUnica);
     await cargarDesdeGoogleSheet();
     const msgFinal = document.getElementById("mensaje-atrapa");
     if (msgFinal) {
       const textoPct = porcentajeValido !== null ? ` · Mejor que el ${porcentajeValido}%` : "";
-      msgFinal.textContent = `✦ Guardadas las 7 respuestas y total del día (${totalDia} pts) para ${estadoAtrapa[jugadorKey].nombre}${textoPct}.`;
+      msgFinal.textContent = `✦ Guardada en 1 sola fila la partida del día (${totalDia} pts) para ${estadoAtrapa[jugadorKey].nombre}${textoPct}.`;
     }
   } catch {
     const msgErr = document.getElementById("mensaje-atrapa");
