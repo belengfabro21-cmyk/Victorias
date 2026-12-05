@@ -151,12 +151,14 @@ function crearEstadoJuego(registroLista, categoriasLista, juegoObjetivo = null) 
     j1: {
       nombre: "Ale",
       gif: GIF_JUGADOR_1,
-      categorias: categoriasBase()
+      categorias: categoriasBase(),
+      porcentaje: null
     },
     j2: {
       nombre: "Belén",
       gif: GIF_JUGADOR_2,
-      categorias: categoriasBase()
+      categorias: categoriasBase(),
+      porcentaje: null
     },
     registro: []
   };
@@ -176,9 +178,21 @@ function crearEstadoJuego(registroLista, categoriasLista, juegoObjetivo = null) 
       ? item.categoria
       : categoriasLista[0];
     const puntos = Number(item.puntos || 0);
+    const porcentajeRaw =
+      item.porcentaje !== undefined && item.porcentaje !== null && item.porcentaje !== ""
+        ? Number(item.porcentaje)
+        : null;
+    const porcentaje =
+      porcentajeRaw !== null && !Number.isNaN(porcentajeRaw)
+        ? porcentajeRaw
+        : null;
 
     estado[jugadorKey].categorias[categoria] =
       Number(estado[jugadorKey].categorias[categoria] || 0) + puntos;
+
+    if (porcentaje !== null) {
+      estado[jugadorKey].porcentaje = porcentaje;
+    }
 
     estado.registro.push({
       fecha,
@@ -186,6 +200,7 @@ function crearEstadoJuego(registroLista, categoriasLista, juegoObjetivo = null) 
       jugadorNombre: estado[jugadorKey].nombre,
       categoria,
       puntos,
+      porcentaje,
       juego: item.juego || juegoObjetivo || "301"
     });
   }
@@ -229,9 +244,32 @@ async function cargarDesdeGoogleSheet() {
     if (Array.isArray(data.registro)) {
       const tieneMarcaJuego = data.registro.some((r) => r.juego === "atrapa");
       estado301 = crearEstadoJuego(data.registro, CATEGORIAS_301, "301");
-      estadoAtrapa = tieneMarcaJuego
-        ? crearEstadoJuego(data.registro, CATEGORIAS_ATRAPAR, "atrapa")
-        : estadoAtrapa;
+      if (tieneMarcaJuego) {
+        const estadoSheetAtrapa = crearEstadoJuego(data.registro, CATEGORIAS_ATRAPAR, "atrapa");
+        estadoAtrapa = {
+          j1: {
+            ...estadoSheetAtrapa.j1,
+            porcentaje:
+              estadoSheetAtrapa.j1.porcentaje !== null
+                ? estadoSheetAtrapa.j1.porcentaje
+                : estadoAtrapa.j1.porcentaje
+          },
+          j2: {
+            ...estadoSheetAtrapa.j2,
+            porcentaje:
+              estadoSheetAtrapa.j2.porcentaje !== null
+                ? estadoSheetAtrapa.j2.porcentaje
+                : estadoAtrapa.j2.porcentaje
+          },
+          registro: estadoSheetAtrapa.registro.map((r, idx) => ({
+            ...r,
+            porcentaje:
+              r.porcentaje !== null && r.porcentaje !== undefined
+                ? r.porcentaje
+                : (estadoAtrapa.registro[idx]?.porcentaje ?? null)
+          }))
+        };
+      }
       refrescarVistaActivaSiAplica();
     }
   } catch (err) {
@@ -678,7 +716,7 @@ function cromoVerticalHTML(jugador, diasGanados, iconoDorso, colorBorde, haloPas
   `;
 }
 
-function formularioPuntuacionHTML(estadoJuego, categoriasLista, idPrefijo, textoBoton, nombreFuncion) {
+function formularioPuntuacionHTML(estadoJuego, categoriasLista, idPrefijo, textoBoton, nombreFuncion, incluirPorcentaje = false) {
   const opcionesJugador = `
     <option value="j1">${escapeHtml(estadoJuego.j1.nombre)}</option>
     <option value="j2">${escapeHtml(estadoJuego.j2.nombre)}</option>
@@ -687,6 +725,14 @@ function formularioPuntuacionHTML(estadoJuego, categoriasLista, idPrefijo, texto
   const opcionesCategoria = categoriasLista.map(
     (cat) => `<option value="${escapeAttr(cat)}">${escapeHtml(cat)}</option>`
   ).join("");
+
+  const campoPorcentaje = incluirPorcentaje
+    ? `
+      <input id="inp-porcentaje-${escapeAttr(idPrefijo)}" type="number" min="0" max="100" step="any" placeholder="% mejor que"
+        title="Porcentaje al terminar (ej. 78)"
+        style="width:128px;padding:8px 11px;border-radius:14px;border:1.5px solid #bfa0dc;background:#fcf9fd;color:#3a224f;" />
+    `
+    : "";
 
   return `
     <div style="background:linear-gradient(135deg,rgba(225,214,246,0.9),rgba(220,244,232,0.9));border:2px solid rgba(184,148,206,0.48);border-radius:22px;padding:16px;margin-bottom:18px;box-shadow:0 8px 20px rgba(136,106,162,0.14);">
@@ -702,6 +748,7 @@ function formularioPuntuacionHTML(estadoJuego, categoriasLista, idPrefijo, texto
         </select>
         <input id="inp-puntos-${escapeAttr(idPrefijo)}" type="number" step="any" placeholder="Puntos"
           style="width:110px;padding:8px 11px;border-radius:14px;border:1.5px solid #bfa0dc;background:#fcf9fd;color:#3a224f;" />
+        ${campoPorcentaje}
         <button type="button" class="btn-destello" onclick="${escapeAttr(nombreFuncion)}()"
           style="padding:9px 18px;border-radius:14px;border:1.5px solid #b48bd8;background:linear-gradient(135deg,#a8e2c6 0%,#f0b8d6 55%,#cbb7f2 100%);color:#2b163b;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(154,118,178,0.25);">
           ✦ ${escapeHtml(textoBoton)}
@@ -847,7 +894,7 @@ function registroDiasHTML(estadoJuego) {
     `;
 
   return `
-    <div style="background:linear-gradient(135deg,rgba(245,222,242,0.9),rgba(220,244,232,0.9));border:2px solid rgba(223,155,192,0.58);border-radius:22px;padding:16px;box-shadow:0 8px 20px rgba(136,106,162,0.14);">
+    <div style="background:linear-gradient(135deg,rgba(245,222,242,0.9),rgba(220,244,232,0.9));border:2px solid rgba(223,155,192,0.58);border-radius:22px;padding:16px;margin-bottom:18px;box-shadow:0 8px 20px rgba(136,106,162,0.14);">
       <h3 style="margin:0 0 12px 0;font-size:1.05rem;color:#572f6b;">✦ Registro de puntos</h3>
       <div style="overflow-x:auto;">
         <table style="width:100%;border-collapse:collapse;font-size:0.95rem;">
@@ -868,6 +915,43 @@ function registroDiasHTML(estadoJuego) {
   `;
 }
 
+function mejorQueMayoriaAtrapaHTML(estadoJuego) {
+  const p1 = estadoJuego.j1.porcentaje;
+  const p2 = estadoJuego.j2.porcentaje;
+
+  let resumenTexto = "Aún no se ha registrado ningún porcentaje de jugadores.";
+  if (p1 !== null && p2 !== null) {
+    if (p1 > p2) {
+      resumenTexto = `✦ ${estadoJuego.j1.nombre} es mejor que la mayoría (${p1}% frente al ${p2}% de ${estadoJuego.j2.nombre}).`;
+    } else if (p2 > p1) {
+      resumenTexto = `✦ ${estadoJuego.j2.nombre} es mejor que la mayoría (${p2}% frente al ${p1}% de ${estadoJuego.j1.nombre}).`;
+    } else {
+      resumenTexto = `✦ Empate: ambos están mejor que el ${p1}% de jugadores.`;
+    }
+  } else if (p1 !== null) {
+    resumenTexto = `✦ ${estadoJuego.j1.nombre} ha registrado ser mejor que el ${p1}% de jugadores.`;
+  } else if (p2 !== null) {
+    resumenTexto = `✦ ${estadoJuego.j2.nombre} ha registrado ser mejor que el ${p2}% de jugadores.`;
+  }
+
+  return `
+    <div style="background:linear-gradient(135deg,rgba(220,244,232,0.92),rgba(225,214,246,0.92));border:2px solid rgba(184,148,206,0.54);border-radius:22px;padding:16px;box-shadow:0 8px 20px rgba(136,106,162,0.14);">
+      <h3 style="margin:0 0 12px 0;font-size:1.05rem;color:#572f6b;">✦ Quién es mejor que la mayoría</h3>
+      <div style="background:rgba(255,255,255,0.74);border:1.5px solid rgba(184,148,206,0.45);border-radius:16px;padding:13px 15px;font-weight:800;color:#3b2454;font-size:0.96rem;margin-bottom:10px;">
+        ${escapeHtml(resumenTexto)}
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;font-size:0.9rem;font-weight:700;color:#463257;">
+        <div style="background:rgba(255,255,255,0.62);border-radius:14px;padding:9px 12px;">
+          ${escapeHtml(estadoJuego.j1.nombre)}: ${p1 !== null ? `${p1}% mejor que jugadores` : "Sin porcentaje"}
+        </div>
+        <div style="background:rgba(255,255,255,0.62);border-radius:14px;padding:9px 12px;">
+          ${escapeHtml(estadoJuego.j2.nombre)}: ${p2 !== null ? `${p2}% mejor que jugadores` : "Sin porcentaje"}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 function renderizarVista301(contenedor) {
   const ganadorActual = obtenerGanadorActual301();
   const mostrarJ1 = mostrarAnimacionGanador301 && ganadorActual === "j1";
@@ -882,7 +966,7 @@ function renderizarVista301(contenedor) {
         ${cromoVerticalHTML(estado301.j2, dias2, "🎯", "#ecadd0", "rgba(236, 173, 208, 0.55)", mostrarJ2, mostrarJ2)}
       </div>
 
-      ${formularioPuntuacionHTML(estado301, CATEGORIAS_301, "301", "Guardar puntos", "anadirPuntosManual")}
+      ${formularioPuntuacionHTML(estado301, CATEGORIAS_301, "301", "Guardar puntos", "anadirPuntosManual", false)}
       ${recuentoDardosHTML()}
       ${rachaHTML(estado301)}
       ${registroDiasHTML(estado301)}
@@ -904,10 +988,11 @@ function renderizarVistaAtrapa(contenedor) {
         ${cromoVerticalHTML(estadoAtrapa.j2, dias2, "🕸️", "#ecadd0", "rgba(236, 173, 208, 0.55)", mostrarJ2, mostrarJ2)}
       </div>
 
-      ${formularioPuntuacionHTML(estadoAtrapa, CATEGORIAS_ATRAPAR, "atrapa", "Guardar puntos", "anadirPuntosAtrapaManual")}
+      ${formularioPuntuacionHTML(estadoAtrapa, CATEGORIAS_ATRAPAR, "atrapa", "Guardar puntos", "anadirPuntosAtrapaManual", true)}
       ${recuentoRespuestasHTML(estadoAtrapa)}
       ${rachaHTML(estadoAtrapa)}
       ${registroDiasHTML(estadoAtrapa)}
+      ${mejorQueMayoriaAtrapaHTML(estadoAtrapa)}
     </div>
   `;
 }
@@ -982,6 +1067,7 @@ async function anadirPuntosAtrapaManual() {
   const jugadorEl = document.getElementById("sel-jugador-atrapa");
   const categoriaEl = document.getElementById("sel-categoria-atrapa");
   const inputPuntos = document.getElementById("inp-puntos-atrapa");
+  const inputPorcentaje = document.getElementById("inp-porcentaje-atrapa");
   const msg = document.getElementById("mensaje-atrapa");
 
   if (!jugadorEl || !categoriaEl || !inputPuntos) return;
@@ -996,6 +1082,15 @@ async function anadirPuntosAtrapaManual() {
     return;
   }
 
+  const porcentajeValor =
+    inputPorcentaje && inputPorcentaje.value !== ""
+      ? Number(inputPorcentaje.value)
+      : null;
+  const porcentajeValido =
+    porcentajeValor !== null && !Number.isNaN(porcentajeValor)
+      ? porcentajeValor
+      : null;
+
   const totalAcumuladoJugador = sumaPuntosHechos(estadoAtrapa[jugadorKey]) + puntosIntroducidos;
 
   const nuevoItem = {
@@ -1005,17 +1100,22 @@ async function anadirPuntosAtrapaManual() {
     jugadorNombre: estadoAtrapa[jugadorKey].nombre,
     categoria,
     puntos: puntosIntroducidos,
+    porcentaje: porcentajeValido,
     totalAcumulado: totalAcumuladoJugador
   };
 
   estadoAtrapa[jugadorKey].categorias[categoria] =
     Number(estadoAtrapa[jugadorKey].categorias[categoria] || 0) + puntosIntroducidos;
+  if (porcentajeValido !== null) {
+    estadoAtrapa[jugadorKey].porcentaje = porcentajeValido;
+  }
   estadoAtrapa.registro.push(nuevoItem);
 
   renderizarVistaAtrapa(document.getElementById("zona-dinamica"));
   const nuevoMsg = document.getElementById("mensaje-atrapa");
   if (nuevoMsg) {
-    nuevoMsg.textContent = `✦ Guardando ${puntosIntroducidos} puntos (${formatoSoloDia(fecha)}) en ${categoria} para ${estadoAtrapa[jugadorKey].nombre}...`;
+    const textoPct = porcentajeValido !== null ? ` · Mejor que el ${porcentajeValido}%` : "";
+    nuevoMsg.textContent = `✦ Guardando ${puntosIntroducidos} puntos (${formatoSoloDia(fecha)}) en ${categoria} para ${estadoAtrapa[jugadorKey].nombre}${textoPct}...`;
   }
 
   try {
@@ -1023,7 +1123,8 @@ async function anadirPuntosAtrapaManual() {
     await cargarDesdeGoogleSheet();
     const msgFinal = document.getElementById("mensaje-atrapa");
     if (msgFinal) {
-      msgFinal.textContent = `✦ Añadidos ${puntosIntroducidos} puntos (${formatoSoloDia(fecha)}) en ${categoria} para ${estadoAtrapa[jugadorKey].nombre}.`;
+      const textoPct = porcentajeValido !== null ? ` · Mejor que el ${porcentajeValido}%` : "";
+      msgFinal.textContent = `✦ Añadidos ${puntosIntroducidos} puntos (${formatoSoloDia(fecha)}) en ${categoria} para ${estadoAtrapa[jugadorKey].nombre}${textoPct}.`;
     }
   } catch {
     const msgErr = document.getElementById("mensaje-atrapa");
