@@ -30,7 +30,7 @@ const IMAGENES_DESTELLO = [
   "./pato.png"
 ];
 
-const URL_GOOGLE_SHEET = "https://script.google.com/macros/s/AKfycbzo4iSSGEBKxmLj6Yhzkdu05almxpp2EQBDeOKUkLOyrue7aXIbqG2Vnn6_-MLmdWrNiw/exec";
+const URL_GOOGLE_SHEET = "https://script.google.com/macros/s/AKfycbwg_qG9CZZn_VOuZikrTq-8thEyC6mj1AZX8BzsETqt7t-aQadNx5nrbzX1zsA5tRYv_w/exec";
 
 const apartados = {
   inicio: {
