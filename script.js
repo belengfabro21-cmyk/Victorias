@@ -11,6 +11,8 @@ const RUTA_FONDO_CROMO = "./fondo-cromo.jpg";
 const GIF_JUGADOR_1 = "./ale.gif";
 const GIF_JUGADOR_2 = "./belen.gif";
 
+const URL_GOOGLE_SHEET = "https://script.google.com/macros/s/AKfycbyg0NuelB3fl98alJtsJdgh2RRYuCmxSibjvSazjDpEljYRtmgfwU5J7u6Lgv0nsOuuww/exec";
+
 const apartados = {
   inicio: {
     titulo: "✦ Bienvenida ✦",
@@ -42,8 +44,6 @@ const ESTILOS_JUEGO_EXTRA = {
     acento: "#245746"
   }
 };
-
-const STORAGE_KEY = "victorias_301_estable_pastel_v5";
 
 function lanzarDestello(x, y) {
   const simbolos = ["✦", "✧", "⋆", "♡", "✿", "❀"];
@@ -111,11 +111,11 @@ function etiquetaDia(fechaISO) {
   return `Día ${fechaISO}`;
 }
 
-function crearEstadoInicial() {
+function crearEstadoDesdeRegistro(registroLista) {
   const categoriasBase = () =>
     Object.fromEntries(CATEGORIAS.map((cat) => [cat, 0]));
 
-  return {
+  const estado = {
     j1: {
       nombre: "Ale",
       gif: GIF_JUGADOR_1,
@@ -128,48 +128,66 @@ function crearEstadoInicial() {
     },
     registro: []
   };
+
+  for (const item of registroLista || []) {
+    const fecha = item.fecha || obtenerFechaHoy();
+    const nombreTexto = String(item.jugadorNombre || "").trim();
+    const jugadorKey =
+      item.jugadorKey === "j2" || nombreTexto.toLowerCase().includes("bel")
+        ? "j2"
+        : "j1";
+    const categoria = CATEGORIAS.includes(item.categoria)
+      ? item.categoria
+      : CATEGORIAS[0];
+    const puntos = Number(item.puntos || 0);
+
+    estado[jugadorKey].categorias[categoria] =
+      Number(estado[jugadorKey].categorias[categoria] || 0) + puntos;
+
+    estado.registro.push({
+      fecha,
+      jugadorKey,
+      jugadorNombre: estado[jugadorKey].nombre,
+      categoria,
+      puntos
+    });
+  }
+
+  return estado;
 }
 
-function cargarEstado() {
-  try {
-    const guardado = localStorage.getItem(STORAGE_KEY);
-    if (!guardado) return crearEstadoInicial();
-    const parsed = JSON.parse(guardado);
-    const base = crearEstadoInicial();
+let estado301 = crearEstadoDesdeRegistro([]);
+let cargandoSheet = false;
 
-    return {
-      j1: {
-        ...base.j1,
-        nombre: "Ale",
-        gif: GIF_JUGADOR_1,
-        categorias: { ...base.j1.categorias, ...(parsed.j1?.categorias || {}) }
-      },
-      j2: {
-        ...base.j2,
-        nombre: "Belén",
-        gif: GIF_JUGADOR_2,
-        categorias: { ...base.j2.categorias, ...(parsed.j2?.categorias || {}) }
-      },
-      registro: Array.isArray(parsed.registro)
-        ? parsed.registro.map((item) => ({
-            ...item,
-            fecha: item.fecha || obtenerFechaHoy()
-          }))
-        : []
-    };
-  } catch {
-    return crearEstadoInicial();
+async function cargarDesdeGoogleSheet() {
+  if (!URL_GOOGLE_SHEET) return;
+  cargandoSheet = true;
+  try {
+    const resp = await fetch(URL_GOOGLE_SHEET, { cache: "no-store" });
+    const data = await resp.json();
+    if (Array.isArray(data.registro)) {
+      estado301 = crearEstadoDesdeRegistro(data.registro);
+      const zonaDinamica = document.getElementById("zona-dinamica");
+      const btnActivo = document.querySelector(".item-menu.activo");
+      if (zonaDinamica && btnActivo && btnActivo.textContent.trim() === "301") {
+        renderizarVista301(zonaDinamica);
+      }
+    }
+  } catch (err) {
+    console.error("Error cargando desde Google Sheets:", err);
+  } finally {
+    cargandoSheet = false;
   }
 }
 
-let estado301 = cargarEstado();
-
-function guardarEstado() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(estado301));
-  } catch {
-    // Si el navegador bloquea localStorage, sigue funcionando en memoria
-  }
+async function enviarAGoogleSheet(filaItem) {
+  if (!URL_GOOGLE_SHEET) return;
+  await fetch(URL_GOOGLE_SHEET, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(filaItem)
+  });
 }
 
 function sumaPuntosHechos(jugador) {
@@ -228,6 +246,7 @@ function cambiarApartado(clave, botonPulsado) {
     tarjeta.style.maxWidth = "880px";
     tarjeta.style.width = "100%";
     renderizarVista301(zonaDinamica);
+    cargarDesdeGoogleSheet();
   } else {
     tarjeta.style.maxWidth = "540px";
     tarjeta.style.width = "auto";
@@ -387,7 +406,7 @@ function registroDiasHTML() {
         .join("")
     : `
       <tr>
-        <td colspan="4" style="padding:14px;text-align:center;color:#56386b;">Aún no hay puntos anotados por día.</td>
+        <td colspan="4" style="padding:14px;text-align:center;color:#56386b;">${cargandoSheet ? "Cargando puntos..." : "Aún no hay puntos anotados por día."}</td>
       </tr>
     `;
 
@@ -457,7 +476,7 @@ function renderizarVista301(contenedor) {
   `;
 }
 
-function anadirPuntosManual() {
+async function anadirPuntosManual() {
   const fechaEl = document.getElementById("inp-fecha");
   const jugadorEl = document.getElementById("sel-jugador");
   const categoriaEl = document.getElementById("sel-categoria");
@@ -476,24 +495,40 @@ function anadirPuntosManual() {
     return;
   }
 
-  estado301[jugadorKey].categorias[categoria] =
-    Number(estado301[jugadorKey].categorias[categoria] || 0) + puntos;
-
-  estado301.registro.push({
+  const nuevoItem = {
     fecha,
     jugadorKey,
     jugadorNombre: estado301[jugadorKey].nombre,
     categoria,
     puntos
-  });
+  };
 
-  guardarEstado();
+  estado301[jugadorKey].categorias[categoria] =
+    Number(estado301[jugadorKey].categorias[categoria] || 0) + puntos;
+  estado301.registro.push(nuevoItem);
+
   renderizarVista301(document.getElementById("zona-dinamica"));
   const nuevoMsg = document.getElementById("mensaje-301");
   if (nuevoMsg) {
-    nuevoMsg.textContent = `✦ Añadidos ${puntos} puntos (${etiquetaDia(fecha)}) en ${categoria} para ${estado301[jugadorKey].nombre}.`;
+    nuevoMsg.textContent = `✦ Guardando ${puntos} puntos (${etiquetaDia(fecha)}) en ${categoria} para ${estado301[jugadorKey].nombre}...`;
+  }
+
+  try {
+    await enviarAGoogleSheet(nuevoItem);
+    await cargarDesdeGoogleSheet();
+    const msgFinal = document.getElementById("mensaje-301");
+    if (msgFinal) {
+      msgFinal.textContent = `✦ Añadidos ${puntos} puntos (${etiquetaDia(fecha)}) en ${categoria} para ${estado301[jugadorKey].nombre}.`;
+    }
+  } catch {
+    const msgErr = document.getElementById("mensaje-301");
+    if (msgErr) {
+      msgErr.textContent = "No se pudo sincronizar con Google Sheets en este momento.";
+    }
   }
 }
+
+cargarDesdeGoogleSheet();
 
 function escapeHtml(texto) {
   return String(texto)
