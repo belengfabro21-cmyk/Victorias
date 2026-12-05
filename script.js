@@ -11,7 +11,7 @@ const RUTA_FONDO_CROMO = "./fondo-cromo.jpg";
 const GIF_JUGADOR_1 = "./ale.gif";
 const GIF_JUGADOR_2 = "./belen.gif";
 
-const URL_GOOGLE_SHEET = "https://script.google.com/macros/s/AKfycbyg0NuelB3fl98alJtsJdgh2RRYuCmxSibjvSazjDpEljYRtmgfwU5J7u6Lgv0nsOuuww/exec";
+const URL_GOOGLE_SHEET = "https://script.google.com/macros/s/AKfycbxVFhc37pPeWAzC-PeZKf93BXe9PhPkbnkwteq9PdppXX4NBCa8cTk-SBHH73I19JFVEQ/exec";
 
 const apartados = {
   inicio: {
