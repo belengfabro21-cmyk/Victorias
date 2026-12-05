@@ -836,4 +836,52 @@ async function anadirPuntosManual() {
 
   renderizarVista301(document.getElementById("zona-dinamica"));
   const nuevoMsg = document.getElementById("mensaje-301");
-  if (nuevoMsg)
+  if (nuevoMsg) {
+    nuevoMsg.textContent = tiradaNula
+      ? `✦ Tirada nula para ${estado301[jugadorKey].nombre}: ${puntosIntroducidos} superan los ${restantesActuales} puntos que te quedaban. Sigues con ${restantesActuales} puntos.`
+      : `✦ Guardando ${puntosEfectivos} puntos (${formatoSoloDia(fecha)}) en ${categoria} para ${estado301[jugadorKey].nombre}...`;
+  }
+
+  try {
+    await enviarAGoogleSheet(nuevoItem);
+    await cargarDesdeGoogleSheet();
+    const msgFinal = document.getElementById("mensaje-301");
+    if (msgFinal) {
+      msgFinal.textContent = tiradaNula
+        ? `✦ Tirada nula para ${estado301[jugadorKey].nombre}: ${puntosIntroducidos} superan los ${restantesActuales} puntos que te quedaban. Sigues con ${restantesActuales} puntos.`
+        : `✦ Añadidos ${puntosEfectivos} puntos (${formatoSoloDia(fecha)}) en ${categoria} para ${estado301[jugadorKey].nombre}.`;
+    }
+  } catch {
+    const msgErr = document.getElementById("mensaje-301");
+    if (msgErr) {
+      msgErr.textContent = "No se pudo sincronizar con Google Sheets en este momento.";
+    }
+  }
+}
+
+function inicializarInicio() {
+  const tarjeta = document.getElementById("tarjeta-contenido");
+  const zonaDinamica = document.getElementById("zona-dinamica");
+  if (tarjeta) {
+    tarjeta.style.maxWidth = "760px";
+    tarjeta.style.width = "100%";
+  }
+  if (zonaDinamica) {
+    renderizarInicio(zonaDinamica);
+  }
+}
+
+inicializarInicio();
+cargarDesdeGoogleSheet();
+
+function escapeHtml(texto) {
+  return String(texto)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function escapeAttr(texto) {
+  return escapeHtml(texto).replaceAll("'", "&#39;");
+}
