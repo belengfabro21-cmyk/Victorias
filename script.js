@@ -277,7 +277,7 @@ function cromoVerticalHTML(jugador, colorBorde, haloPastel) {
       <img src="${escapeAttr(jugador.gif)}" alt="${escapeAttr(jugador.nombre)}"
         style="
           position: absolute;
-          top: 23.5%;
+          top: 10.5%;
           left: 50%;
           transform: translateX(-50%);
           width: 73%;
