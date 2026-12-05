@@ -171,28 +171,26 @@ body {
   line-height: 1.5;
 }
 
-/* Red de cazamariposas igual en ambos bocadillos de Inicio */
-.bocadillo-red-cazamariposas {
+/* Fondo de bocadillos en Inicio: mismo fondo general pero más suave y traslúcido */
+.bocadillo-fondo-suave {
   position: relative;
+  overflow: hidden;
   background-image:
-    repeating-linear-gradient(
-      45deg,
-      rgba(130, 88, 166, 0.14) 0px,
-      rgba(130, 88, 166, 0.14) 1.5px,
-      transparent 1.5px,
-      transparent 13px
+    linear-gradient(
+      135deg,
+      rgba(248, 243, 252, 0.78),
+      rgba(232, 246, 239, 0.78)
     ),
-    repeating-linear-gradient(
-      -45deg,
-      rgba(48, 140, 110, 0.14) 0px,
-      rgba(48, 140, 110, 0.14) 1.5px,
-      transparent 1.5px,
-      transparent 13px
-    );
-  background-blend-mode: multiply;
+    url("./fondo.png");
+  background-size: cover, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
+  background-attachment: scroll, fixed;
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
 }
 
-.bocadillo-red-cazamariposas > * {
+.bocadillo-fondo-suave > * {
   position: relative;
   z-index: 1;
 }
