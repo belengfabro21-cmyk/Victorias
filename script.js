@@ -190,6 +190,10 @@ function crearEstadoJuego(registroLista, categoriasLista, juegoObjetivo = null) 
       (r) => r !== null && r !== undefined && r !== ""
     );
 
+    const tieneDardosArray = Array.isArray(item.dardos) && item.dardos.some(
+      (d) => d !== null && d !== undefined && d !== ""
+    );
+
     if ((juegoObjetivo === "atrapa" || item.juego === "atrapa") && tieneRespuestasArray) {
       const totalFila =
         item.totalDia !== undefined && item.totalDia !== null && item.totalDia !== ""
@@ -210,6 +214,29 @@ function crearEstadoJuego(registroLista, categoriasLista, juegoObjetivo = null) 
         puntos: Number(totalFila || 0),
         porcentaje,
         juego: "atrapa"
+      });
+    } else if ((juegoObjetivo === "301" || item.juego === "301") && tieneDardosArray) {
+      let sumaRonda = 0;
+      CATEGORIAS_301.forEach((cat, idx) => {
+        const valDardo = Number(item.dardos[idx] || 0);
+        sumaRonda += valDardo;
+        estado[jugadorKey].categorias[cat] =
+          Number(estado[jugadorKey].categorias[cat] || 0) + valDardo;
+      });
+
+      const puntosRonda =
+        item.puntos !== undefined && item.puntos !== null && item.puntos !== ""
+          ? Number(item.puntos)
+          : sumaRonda;
+
+      estado.registro.push({
+        fecha,
+        jugadorKey,
+        jugadorNombre: estado[jugadorKey].nombre,
+        categoria: "5 dardos",
+        puntos: Number(puntosRonda || 0),
+        porcentaje: null,
+        juego: "301"
       });
     } else {
       const categoria = categoriasLista.includes(item.categoria)
@@ -1089,46 +1116,43 @@ async function anadirPuntosManual() {
 
   const restantesBase = puntosRestantesJugador(estado301[jugadorKey]);
   const simulacion = simularTiradas301(restantesBase, dardosRaw);
-  let acumuladoActual = sumaPuntosHechos(estado301[jugadorKey]);
-  const filasAEnviar = [];
 
-  for (const paso of simulacion.pasos) {
-    acumuladoActual += paso.efectivo;
-    estado301[jugadorKey].categorias[paso.categoria] =
-      Number(estado301[jugadorKey].categorias[paso.categoria] || 0) + paso.efectivo;
+  const dardosEfectivos = simulacion.pasos.map((p) => p.efectivo);
+  dardosEfectivos.forEach((pts, idx) => {
+    const cat = CATEGORIAS_301[idx];
+    estado301[jugadorKey].categorias[cat] =
+      Number(estado301[jugadorKey].categorias[cat] || 0) + pts;
+  });
 
-    const filaItem = {
-      juego: "301",
-      fecha,
-      jugadorKey,
-      jugadorNombre: estado301[jugadorKey].nombre,
-      categoria: paso.categoria,
-      puntos: paso.efectivo,
-      totalAcumulado: acumuladoActual,
-      puntosRestantes: paso.restantesDespues
-    };
+  const totalAcumuladoJugador = sumaPuntosHechos(estado301[jugadorKey]);
 
-    estado301.registro.push(filaItem);
-    filasAEnviar.push(filaItem);
-  }
+  const filaUnica = {
+    juego: "301",
+    fecha,
+    jugadorKey,
+    jugadorNombre: estado301[jugadorKey].nombre,
+    dardos: dardosEfectivos,
+    puntos: simulacion.sumaEfectiva,
+    totalAcumulado: totalAcumuladoJugador,
+    puntosRestantes: simulacion.restantesFinales
+  };
 
+  estado301.registro.push(filaUnica);
   const nulasCount = simulacion.pasos.filter((p) => p.nula).length;
 
   renderizarVista301(document.getElementById("zona-dinamica"));
   const nuevoMsg = document.getElementById("mensaje-301");
   if (nuevoMsg) {
-    nuevoMsg.textContent = `✦ Guardando los 5 dardos (${formatoSoloDia(fecha)}) para ${estado301[jugadorKey].nombre}...`;
+    nuevoMsg.textContent = `✦ Guardando ronda de 5 dardos (${formatoSoloDia(fecha)}) para ${estado301[jugadorKey].nombre}...`;
   }
 
   try {
-    for (const fila of filasAEnviar) {
-      await enviarAGoogleSheet(fila);
-    }
+    await enviarAGoogleSheet(filaUnica);
     await cargarDesdeGoogleSheet();
     const msgFinal = document.getElementById("mensaje-301");
     if (msgFinal) {
       const avisoNulas = nulasCount > 0 ? ` (${nulasCount} ${nulasCount === 1 ? "dardo nulo" : "dardos nulos"})` : "";
-      msgFinal.textContent = `✦ Ronda guardada para ${estado301[jugadorKey].nombre}: sumados ${formatoPuntos(simulacion.sumaEfectiva)}, quedan ${formatoPuntos(simulacion.restantesFinales)}${avisoNulas}.`;
+      msgFinal.textContent = `✦ Guardada en 1 sola fila para ${estado301[jugadorKey].nombre}: sumados ${formatoPuntos(simulacion.sumaEfectiva)}, quedan ${formatoPuntos(simulacion.restantesFinales)}${avisoNulas}.`;
     }
   } catch {
     const msgErr = document.getElementById("mensaje-301");
@@ -1181,7 +1205,6 @@ async function anadirPuntosAtrapaManual() {
     fecha,
     jugadorKey,
     jugadorNombre: estadoAtrapa[jugadorKey].nombre,
-    categoria: "7 respuestas",
     puntos: totalDia,
     porcentaje: porcentajeValido,
     totalAcumulado: totalAcumuladoJugador,
