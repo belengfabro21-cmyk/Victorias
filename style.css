@@ -8,9 +8,11 @@ html,
 body {
   font-family: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
   background-color: #dfeee7;
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='24' cy='24' r='2.2' fill='%23b589c9' fill-opacity='0.35'/%3E%3Ccircle cx='92' cy='34' r='2.2' fill='%2378b59a' fill-opacity='0.35'/%3E%3Ccircle cx='62' cy='86' r='2.2' fill='%23d488ab' fill-opacity='0.35'/%3E%3Cpath d='M28 76 C28 71, 34 71, 34 76 C39 76, 39 82, 34 82 C34 87, 28 87, 28 82 C23 82, 23 76, 28 76 Z' stroke='%23d488ab' stroke-opacity='0.32' stroke-width='1.4'/%3E%3Cpath d='M86 82 L88 87 L93 89 L88 91 L86 96 L84 91 L79 89 L84 87 Z' fill='%23b589c9' fill-opacity='0.28'/%3E%3Cpath d='M58 24 C55 20, 49 23, 52 28 C54 31, 58 34, 58 34 C58 34, 62 31, 64 28 C67 23, 61 20, 58 24 Z' fill='%23df98b8' fill-opacity='0.26'/%3E%3C/g%3E%3C/svg%3E"),
-    linear-gradient(145deg, #dceee5 0%, #f2dde8 52%, #e3daf5 100%);
+  background-image: url("./721be0821e88ff5c25c7e2b447aa8a88.jpg"); /* Cambia la extensión si es .png o .webp */
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
   color: #352242;
   min-height: 100vh;
   overflow-x: hidden;
