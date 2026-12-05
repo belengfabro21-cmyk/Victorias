@@ -3,35 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>301 · Dardos</title>
+  <title>Juegos</title>
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <div class="contenedor">
-    <aside class="menu-lateral">
-      <h2>✦ Menú ✦</h2>
+  <div id="contenedor-principal" class="contenedor">
+    <aside id="menu-lateral" class="menu-lateral">
+      <div class="cabecera-menu">
+        <h2>✦ Menú ✦</h2>
+        <button id="btn-toggle-menu" type="button" class="btn-toggle-menu btn-destello" onclick="alternarMenuLateral()" aria-label="Abrir o cerrar menú" title="Abrir o cerrar menú">
+          ✕
+        </button>
+      </div>
       <nav>
-        <button type="button" class="item-menu activo" onclick="cambiarApartado('inicio', this)">
-          Inicio
-        </button>
-        <button type="button" class="item-menu" onclick="cambiarApartado('juego1', this)">
-          301
-        </button>
-        <button type="button" class="item-menu" onclick="cambiarApartado('juego2', this)">
-          Atrapa la respuesta
-        </button>
-        <button type="button" class="item-menu" onclick="cambiarApartado('juego3', this)">
-          Juego 3
-        </button>
+        <button type="button" class="item-menu activo" onclick="cambiarApartado('inicio', this)">✦ Bienvenida</button>
+        <button type="button" class="item-menu" onclick="cambiarApartado('juego1', this)">🎯 301</button>
+        <button type="button" class="item-menu" onclick="cambiarApartado('juego2', this)">🕸️ Atrapa la respuesta</button>
       </nav>
     </aside>
 
     <main class="zona-principal">
+      <button id="btn-abrir-menu-flotante" type="button" class="btn-abrir-flotante btn-destello" onclick="alternarMenuLateral()" aria-label="Abrir menú" title="Abrir menú">
+        ☰ Menú
+      </button>
+
       <section id="tarjeta-contenido" class="tarjeta-contenido">
         <h1 id="titulo-apartado">✦ Bienvenida ✦</h1>
-        <p id="texto-apartado">
-          Aquí tienes cómo se juega a cada modo. Elige un apartado en el menú de la izquierda para empezar.
-        </p>
+        <p id="texto-apartado">Instrucciones</p>
         <div id="zona-dinamica"></div>
       </section>
     </main>
