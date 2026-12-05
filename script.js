@@ -30,7 +30,7 @@ const IMAGENES_DESTELLO = [
   "./pato.png"
 ];
 
-const URL_GOOGLE_SHEET = "https://script.google.com/macros/s/AKfycbwg_qG9CZZn_VOuZikrTq-8thEyC6mj1AZX8BzsETqt7t-aQadNx5nrbzX1zsA5tRYv_w/exec";
+const URL_GOOGLE_SHEET = "https://script.google.com/macros/s/AKfycbyUp-8yWNQGgIZBsRVtJlIeGF9lkaFSn1p3buI5EyOM8-Run_gHiv6xaM4yddOuSgEbZg/exec";
 
 const apartados = {
   inicio: {
@@ -108,7 +108,13 @@ function obtenerFechaHoy() {
 }
 
 function normalizarFechaISO(valor) {
-  const texto = String(valor || "").trim();
+  if (!valor) return obtenerFechaHoy();
+
+  if (valor instanceof Date && !Number.isNaN(valor.getTime())) {
+    return formatearFechaISO(valor);
+  }
+
+  const texto = String(valor).trim();
   if (!texto) return obtenerFechaHoy();
 
   const matchISO = texto.match(/(\d{4})-(\d{2})-(\d{2})/);
@@ -1088,7 +1094,8 @@ async function anadirPuntosManual() {
 
   if (!jugadorEl) return;
 
-  const fecha = normalizarFechaISO((fechaEl && fechaEl.value) || obtenerFechaHoy());
+  const fechaElegida = fechaEl && fechaEl.value ? fechaEl.value : obtenerFechaHoy();
+  const fecha = normalizarFechaISO(fechaElegida);
   const jugadorKey = jugadorEl.value === "j2" ? "j2" : "j1";
 
   const dardosRaw = CATEGORIAS_301.map((_, idx) => {
@@ -1141,7 +1148,8 @@ async function anadirPuntosAtrapaManual() {
 
   if (!jugadorEl) return;
 
-  const fecha = normalizarFechaISO((fechaEl && fechaEl.value) || obtenerFechaHoy());
+  const fechaElegida = fechaEl && fechaEl.value ? fechaEl.value : obtenerFechaHoy();
+  const fecha = normalizarFechaISO(fechaElegida);
   const jugadorKey = jugadorEl.value === "j2" ? "j2" : "j1";
   const respuestas = CATEGORIAS_ATRAPAR.map((_, idx) => {
     const inp = document.getElementById(`inp-resp-${idx}`);
