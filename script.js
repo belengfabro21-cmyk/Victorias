@@ -10,7 +10,7 @@ const PUNTOS_INICIALES_301 = 301;
 const RUTA_FONDO_CROMO = "./fondo-cromo.png";
 const RUTA_DORSO_CROMO = "./dorso-cromo.jpg";
 const RUTA_BOLA_DESTELLO = "./bola.png";
-const RUTA_FONDO_GENERAL = "./721be0821e88ff5c25c7e2b447aa8a88.jpg";
+const RUTA_FONDO_GENERAL = "./fondo.jpg";
 const GIF_JUGADOR_1 = "./ale.gif";
 const GIF_JUGADOR_2 = "./belen.gif";
 
@@ -367,7 +367,7 @@ function activarAnimacionEntrada301() {
 
 function formatoPuntos(num) {
   const valor = Number(num || 0);
-  return `${valor}${valor === 1 ? "punto" : "puntos"}`;
+  return `${valor} ${valor === 1 ? "punto" : "puntos"}`;
 }
 
 function renderizarJuegoSecundario(clave, contenedor) {
@@ -431,7 +431,6 @@ function cambiarApartado(clave, botonPulsado) {
 
 function cromoVerticalHTML(jugador, colorBorde, haloPastel, esGanador = false, animarEntrada = false) {
   const totalAcumulado = sumaPuntosHechos(jugador);
-  const restantes = puntosRestantesJugador(jugador);
   const diasGanados = totalDiasGanadosJugador(jugador);
   const textoMarcador = `Total: ${formatoPuntos(totalAcumulado)}`;
   const claseEntrada = animarEntrada ? " animacion-entrada-ganador" : "";
@@ -535,17 +534,11 @@ function cromoVerticalHTML(jugador, colorBorde, haloPastel, esGanador = false, a
             <div style="font-size: 1.2rem; font-weight: 800; margin-bottom: 10px;">
               🎯 ${escapeHtml(jugador.nombre)}
             </div>
-            <div style="font-size: 1rem; font-weight: 700; margin-bottom: 6px; color: #b9f3d8;">
-              Quedan ${escapeHtml(formatoPuntos(restantes))}
-            </div>
             <div style="font-size: 0.95rem; font-weight: 700; margin-bottom: 6px; color: #f6c6e1;">
               Acumulado: ${escapeHtml(formatoPuntos(totalAcumulado))}
             </div>
-            <div style="font-size: 0.95rem; font-weight: 800; margin-bottom: 12px; color: #fde68a;">
+            <div style="font-size: 0.95rem; font-weight: 800; color: #fde68a;">
               Días ganador: ${escapeHtml(formatoDias(diasGanados))}
-            </div>
-            <div style="font-size: 0.78rem; opacity: 0.85;">
-              Clic para volver delante
             </div>
           </div>
         </div>
@@ -653,8 +646,8 @@ function rachaHTML() {
 }
 
 function calcularGanadorDia(ptsJ1, ptsJ2) {
-  if (ptsJ1 > ptsJ2) return `✦ ${estado301.j1.nombre}`;
-  if (ptsJ2 > ptsJ1) return `✦ ${estado301.j2.nombre}`;
+  if (ptsJ1 > ptsJ2) return estado301.j1.nombre;
+  if (ptsJ2 > ptsJ1) return estado301.j2.nombre;
   return "Empate";
 }
 
