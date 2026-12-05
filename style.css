@@ -115,6 +115,41 @@ body {
   line-height: 1.5;
 }
 
+/* Red de cazamariposas sutil en bocadillos de Inicio */
+.bocadillo-red-cazamariposas {
+  position: relative;
+  overflow: hidden;
+}
+
+.bocadillo-red-cazamariposas::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgba(130, 88, 166, 0.11) 0px,
+      rgba(130, 88, 166, 0.11) 1.5px,
+      transparent 1.5px,
+      transparent 13px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(48, 140, 110, 0.11) 0px,
+      rgba(48, 140, 110, 0.11) 1.5px,
+      transparent 1.5px,
+      transparent 13px
+    );
+  opacity: 0.92;
+}
+
+.bocadillo-red-cazamariposas > * {
+  position: relative;
+  z-index: 1;
+}
+
 /* Efecto destello al pulsar */
 .btn-destello {
   position: relative;
@@ -182,7 +217,7 @@ body {
   max-width: 260px;
   aspect-ratio: 3 / 4.2;
   margin: 0 auto;
-  perspective: 1000px;
+  perspective: 1100px;
   cursor: pointer;
 }
 
@@ -199,46 +234,99 @@ body {
 }
 
 .cromo-escena.animacion-entrada-ganador .cromo-3d {
-  animation: giroVictoriaEntrada301 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: giroVictoriaEntrada301 3.35s cubic-bezier(0.12, 0.88, 0.25, 1) forwards;
 }
 
 .cromo-escena.volteada.animacion-entrada-ganador .cromo-3d {
-  animation: giroVictoriaEntradaVolteada301 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: giroVictoriaEntradaVolteada301 3.35s cubic-bezier(0.12, 0.88, 0.25, 1) forwards;
+}
+
+.reflejo-luz-3d {
+  position: absolute;
+  inset: -12%;
+  pointer-events: none;
+  z-index: 12;
+  opacity: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 24%,
+    rgba(255, 255, 255, 0.14) 38%,
+    rgba(255, 250, 224, 0.62) 48%,
+    rgba(244, 184, 224, 0.35) 56%,
+    transparent 70%
+  );
+  transform: translateX(-75%) skewX(-18deg);
+}
+
+.cromo-escena.animacion-entrada-ganador .reflejo-luz-3d {
+  animation: barridoReflejoLuz 3.35s ease-out forwards;
+}
+
+@keyframes barridoReflejoLuz {
+  0% {
+    opacity: 0;
+    transform: translateX(-85%) skewX(-18deg);
+  }
+  16% {
+    opacity: 0.95;
+  }
+  42% {
+    opacity: 0.7;
+    transform: translateX(65%) skewX(-18deg);
+  }
+  64% {
+    opacity: 0.9;
+    transform: translateX(-45%) skewX(-18deg);
+  }
+  88% {
+    opacity: 0.65;
+    transform: translateX(75%) skewX(-18deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(95%) skewX(-18deg);
+  }
 }
 
 @keyframes giroVictoriaEntrada301 {
   0% {
-    transform: rotateY(0deg) scale(0.96);
+    transform: rotateY(0deg) rotateX(4deg) scale(0.95);
   }
-  25% {
-    transform: rotateY(180deg) scale(1.04);
+  18% {
+    transform: rotateY(225deg) rotateX(-5deg) scale(1.05);
   }
-  50% {
-    transform: rotateY(360deg) scale(1.02);
+  38% {
+    transform: rotateY(430deg) rotateX(3deg) scale(1.03);
   }
-  75% {
-    transform: rotateY(540deg) scale(1.05);
+  62% {
+    transform: rotateY(595deg) rotateX(-3deg) scale(1.04);
+  }
+  84% {
+    transform: rotateY(688deg) rotateX(2deg) scale(1.02);
   }
   100% {
-    transform: rotateY(720deg) scale(1);
+    transform: rotateY(720deg) rotateX(0deg) scale(1);
   }
 }
 
 @keyframes giroVictoriaEntradaVolteada301 {
   0% {
-    transform: rotateY(180deg) scale(0.96);
+    transform: rotateY(180deg) rotateX(4deg) scale(0.95);
   }
-  25% {
-    transform: rotateY(360deg) scale(1.04);
+  18% {
+    transform: rotateY(405deg) rotateX(-5deg) scale(1.05);
   }
-  50% {
-    transform: rotateY(540deg) scale(1.02);
+  38% {
+    transform: rotateY(610deg) rotateX(3deg) scale(1.03);
   }
-  75% {
-    transform: rotateY(720deg) scale(1.05);
+  62% {
+    transform: rotateY(775deg) rotateX(-3deg) scale(1.04);
+  }
+  84% {
+    transform: rotateY(868deg) rotateX(2deg) scale(1.02);
   }
   100% {
-    transform: rotateY(900deg) scale(1);
+    transform: rotateY(900deg) rotateX(0deg) scale(1);
   }
 }
 
