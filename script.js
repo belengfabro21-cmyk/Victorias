@@ -8,6 +8,7 @@ const CATEGORIAS = [
 
 const PUNTOS_INICIALES_301 = 301;
 const RUTA_FONDO_CROMO = "./fondo-cromo.jpg";
+const RUTA_DORSO_CROMO = "./dorso-cromo.jpg"; // Cambia la extensión si es .png o .webp
 const RUTA_FONDO_GENERAL = "./721be0821e88ff5c25c7e2b447aa8a88.jpg";
 const GIF_JUGADOR_1 = "./ale.gif";
 const GIF_JUGADOR_2 = "./belen.gif";
@@ -18,7 +19,7 @@ const IMAGENES_DESTELLO = [
   "./pato.png"
 ];
 
-const URL_GOOGLE_SHEET = "https://script.google.com/macros/s/AKfycbwNBaLVFoUTWDrJk1M2EJKOefZr-Wjra2Rmb1YINS_FpPPwTCWclgbQ2yOqc6ZNMszD7w/exec";
+const URL_GOOGLE_SHEET = "https://script.google.com/macros/s/AKfycbyg0NuelB3fl98alJtsJdgh2RRYuCmxSibjvSazjDpEljYRtmgfwU5J7u6Lgv0nsOuuww/exec";
 
 const apartados = {
   inicio: {
@@ -326,75 +327,103 @@ function cambiarApartado(clave, botonPulsado) {
 
 function cromoVerticalHTML(jugador, colorBorde, haloPastel) {
   const totalAcumulado = sumaPuntosHechos(jugador);
+  const restantes = puntosRestantesJugador(jugador);
   const textoMarcador = `Total: ${formatoPuntos(totalAcumulado)}`;
 
   return `
-    <div data-cromo="vertical" style="
-      position: relative;
-      width: 100%;
-      max-width: 260px;
-      aspect-ratio: 3 / 4.2;
-      margin: 0 auto;
-      background-image: url('${escapeAttr(RUTA_FONDO_CROMO)}');
-      background-size: 100% 100%;
-      background-position: center;
-      border: 4px solid ${colorBorde};
-      outline: 2px solid ${haloPastel};
-      border-radius: 20px;
-      overflow: hidden;
-      box-shadow: 0 14px 28px rgba(136, 106, 162, 0.22), 0 0 16px ${haloPastel};
-    ">
-      <div style="
-        position: absolute;
-        top: 15.5%;
-        left: 13.6%;
-        width: 72.8%;
-        height: 37.1%;
-        overflow: hidden;
-        border-radius: 4px;
-        z-index: 1;
-      ">
-        <img src="${escapeAttr(jugador.gif)}" alt="${escapeAttr(jugador.nombre)}"
-          style="
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: center;
-            display: block;
-          " />
-      </div>
+    <div data-cromo="vertical" class="cromo-escena" onclick="this.classList.toggle('volteada')" title="Haz clic para girar el cromo">
+      <div class="cromo-3d">
+        <div class="cromo-cara" style="
+          background-image: url('${escapeAttr(RUTA_FONDO_CROMO)}');
+          background-size: 100% 100%;
+          background-position: center;
+          border: 4px solid ${colorBorde};
+          outline: 2px solid ${haloPastel};
+          box-shadow: 0 14px 28px rgba(136, 106, 162, 0.22), 0 0 16px ${haloPastel};
+        ">
+          <div style="
+            position: absolute;
+            top: 15.5%;
+            left: 13.6%;
+            width: 72.8%;
+            height: 37.1%;
+            overflow: hidden;
+            border-radius: 4px;
+            z-index: 1;
+          ">
+            <img src="${escapeAttr(jugador.gif)}" alt="${escapeAttr(jugador.nombre)}"
+              style="
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                object-position: center;
+                display: block;
+              " />
+          </div>
 
-      <div style="
-        position: absolute;
-        top: 55.2%;
-        left: 14.5%;
-        width: 71%;
-        height: 23.5%;
-        z-index: 2;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        text-align: center;
-        padding: 4px 8px;
-        pointer-events: none;
-      ">
-        <div style="
-          font-size: 1.25rem;
-          font-weight: 800;
-          color: #3b2454;
-          line-height: 1.2;
-          margin-bottom: 4px;
-        ">
-          ✦ ${escapeHtml(jugador.nombre)} ✦
+          <div style="
+            position: absolute;
+            top: 55.2%;
+            left: 14.5%;
+            width: 71%;
+            height: 23.5%;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 4px 8px;
+            pointer-events: none;
+          ">
+            <div style="
+              font-size: 1.25rem;
+              font-weight: 800;
+              color: #3b2454;
+              line-height: 1.2;
+              margin-bottom: 4px;
+            ">
+              ✦ ${escapeHtml(jugador.nombre)} ✦
+            </div>
+            <div style="
+              font-size: 1.05rem;
+              font-weight: 800;
+              color: #165b45;
+              line-height: 1.2;
+            ">
+              ${escapeHtml(textoMarcador)}
+            </div>
+          </div>
         </div>
-        <div style="
-          font-size: 1.05rem;
-          font-weight: 800;
-          color: #165b45;
-          line-height: 1.2;
+
+        <div class="cromo-cara cromo-cara-trasera" style="
+          background-image: url('${escapeAttr(RUTA_DORSO_CROMO)}');
+          background-size: 100% 100%;
+          background-position: center;
+          border: 4px solid ${colorBorde};
+          outline: 2px solid ${haloPastel};
+          box-shadow: 0 14px 28px rgba(136, 106, 162, 0.22), 0 0 16px ${haloPastel};
         ">
-          ${escapeHtml(textoMarcador)}
+          <div style="
+            background: rgba(24, 14, 42, 0.78);
+            padding: 16px 14px;
+            border-radius: 16px;
+            border: 1.5px solid ${colorBorde};
+            width: 100%;
+          ">
+            <div style="font-size: 1.2rem; font-weight: 800; margin-bottom: 10px;">
+              🎯 ${escapeHtml(jugador.nombre)}
+            </div>
+            <div style="font-size: 1rem; font-weight: 700; margin-bottom: 6px; color: #b9f3d8;">
+              Quedan ${escapeHtml(formatoPuntos(restantes))}
+            </div>
+            <div style="font-size: 0.95rem; font-weight: 700; margin-bottom: 12px; color: #f6c6e1;">
+              Acumulado: ${escapeHtml(formatoPuntos(totalAcumulado))}
+            </div>
+            <div style="font-size: 0.78rem; opacity: 0.85;">
+              Clic para volver delante
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -411,7 +440,7 @@ function recuentoDardosHTML() {
 
     return `
       <tr>
-        <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);font-weight:700;color:#452757;">♡ ${escapeHtml(cat)}</td>
+        <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);font-weight:700;color:#452757;">🎯 ${escapeHtml(cat)}</td>
         <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);color:#20634c;font-weight:800;">
           ${escapeHtml(formatoPuntos(info1.anotado))} <span style="font-weight:700;color:#463257;">· Le quedan ${escapeHtml(formatoPuntos(info1.restantesDespues))}</span>
         </td>
@@ -473,7 +502,7 @@ function registroDiasHTML() {
           const ganador = calcularGanadorDia(p1, p2);
           return `
             <tr>
-              <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);font-weight:700;color:#452757;">✿ ${escapeHtml(formatoSoloDia(fecha))}</td>
+              <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);font-weight:700;color:#452757;">${escapeHtml(formatoSoloDia(fecha))}</td>
               <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);color:#20634c;font-weight:800;">${escapeHtml(formatoPuntos(p1))}</td>
               <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);color:#94346c;font-weight:800;">${escapeHtml(formatoPuntos(p2))}</td>
               <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);color:#572f6b;font-weight:800;">${escapeHtml(ganador)}</td>
