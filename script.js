@@ -222,9 +222,47 @@ function sumaPuntosHechos(jugador) {
   );
 }
 
+function calcularRecorrido301(jugadorKey) {
+  let restantes = PUNTOS_INICIALES_301;
+  const porCategoria = Object.fromEntries(
+    CATEGORIAS.map((cat) => [
+      cat,
+      {
+        anotado: 0,
+        restantesAntes: PUNTOS_INICIALES_301,
+        restantesDespues: PUNTOS_INICIALES_301
+      }
+    ])
+  );
+
+  for (const cat of CATEGORIAS) {
+    const ptsCat = Number(estado301[jugadorKey].categorias[cat] || 0);
+    const antes = restantes;
+    if (ptsCat <= restantes) {
+      restantes = restantes - ptsCat;
+      porCategoria[cat] = {
+        anotado: ptsCat,
+        restantesAntes: antes,
+        restantesDespues: restantes
+      };
+    } else {
+      porCategoria[cat] = {
+        anotado: 0,
+        restantesAntes: antes,
+        restantesDespues: antes
+      };
+    }
+  }
+
+  return {
+    restantesFinales: restantes,
+    porCategoria
+  };
+}
+
 function puntosRestantesJugador(jugador) {
-  const restantes = PUNTOS_INICIALES_301 - sumaPuntosHechos(jugador);
-  return restantes < 0 ? 0 : restantes;
+  const key = jugador === estado301.j2 ? "j2" : "j1";
+  return calcularRecorrido301(key).restantesFinales;
 }
 
 function formatoPuntos(num) {
@@ -287,8 +325,8 @@ function cambiarApartado(clave, botonPulsado) {
 }
 
 function cromoVerticalHTML(jugador, colorBorde, haloPastel) {
-  const restantes = puntosRestantesJugador(jugador);
-  const textoMarcador = `Quedan ${formatoPuntos(restantes)}`;
+  const totalAcumulado = sumaPuntosHechos(jugador);
+  const textoMarcador = `Total: ${formatoPuntos(totalAcumulado)}`;
 
   return `
     <div data-cromo="vertical" style="
@@ -364,26 +402,21 @@ function cromoVerticalHTML(jugador, colorBorde, haloPastel) {
 }
 
 function recuentoDardosHTML() {
-  let acumuladoJ1 = 0;
-  let acumuladoJ2 = 0;
+  const rec1 = calcularRecorrido301("j1");
+  const rec2 = calcularRecorrido301("j2");
 
   const filas = CATEGORIAS.map((cat) => {
-    const p1 = Number(estado301.j1.categorias[cat] || 0);
-    const p2 = Number(estado301.j2.categorias[cat] || 0);
-    acumuladoJ1 += p1;
-    acumuladoJ2 += p2;
-
-    const quedan1 = Math.max(0, PUNTOS_INICIALES_301 - acumuladoJ1);
-    const quedan2 = Math.max(0, PUNTOS_INICIALES_301 - acumuladoJ2);
+    const info1 = rec1.porCategoria[cat];
+    const info2 = rec2.porCategoria[cat];
 
     return `
       <tr>
         <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);font-weight:700;color:#452757;">♡ ${escapeHtml(cat)}</td>
         <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);color:#20634c;font-weight:800;">
-          ${escapeHtml(formatoPuntos(p1))} <span style="font-weight:700;color:#463257;">· Le quedan ${escapeHtml(formatoPuntos(quedan1))}</span>
+          ${escapeHtml(formatoPuntos(info1.anotado))} <span style="font-weight:700;color:#463257;">· Le quedan ${escapeHtml(formatoPuntos(info1.restantesDespues))}</span>
         </td>
         <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);color:#94346c;font-weight:800;">
-          ${escapeHtml(formatoPuntos(p2))} <span style="font-weight:700;color:#463257;">· Le quedan ${escapeHtml(formatoPuntos(quedan2))}</span>
+          ${escapeHtml(formatoPuntos(info2.anotado))} <span style="font-weight:700;color:#463257;">· Le quedan ${escapeHtml(formatoPuntos(info2.restantesDespues))}</span>
         </td>
       </tr>
     `;
@@ -410,8 +443,8 @@ function recuentoDardosHTML() {
 }
 
 function calcularGanadorDia(ptsJ1, ptsJ2) {
-  if (ptsJ1 < ptsJ2) return `✦ ${estado301.j1.nombre}`;
-  if (ptsJ2 < ptsJ1) return `✦ ${estado301.j2.nombre}`;
+  if (ptsJ1 > ptsJ2) return `✦ ${estado301.j1.nombre}`;
+  if (ptsJ2 > ptsJ1) return `✦ ${estado301.j2.nombre}`;
   return "Empate";
 }
 
@@ -542,13 +575,17 @@ async function anadirPuntosManual() {
   const restantesActuales = puntosRestantesJugador(estado301[jugadorKey]);
   const tiradaNula = puntosIntroducidos > restantesActuales;
   const puntosEfectivos = tiradaNula ? 0 : puntosIntroducidos;
+  const totalAcumuladoJugador = sumaPuntosHechos(estado301[jugadorKey]) + puntosEfectivos;
+  const puntosRestantesDespues = Math.max(0, restantesActuales - puntosEfectivos);
 
   const nuevoItem = {
     fecha,
     jugadorKey,
     jugadorNombre: estado301[jugadorKey].nombre,
     categoria,
-    puntos: puntosEfectivos
+    puntos: puntosEfectivos,
+    totalAcumulado: totalAcumuladoJugador,
+    puntosRestantes: puntosRestantesDespues
   };
 
   estado301[jugadorKey].categorias[categoria] =
@@ -559,7 +596,7 @@ async function anadirPuntosManual() {
   const nuevoMsg = document.getElementById("mensaje-301");
   if (nuevoMsg) {
     nuevoMsg.textContent = tiradaNula
-      ? `✦ Tirada nula para ${estado301[jugadorKey].nombre}: ${puntosIntroducidos} superan los ${restantesActuales} puntos restantes. Se suman 0 puntos.`
+      ? `✦ Tirada nula para ${estado301[jugadorKey].nombre}: ${puntosIntroducidos} superan los ${restantesActuales} puntos que te quedaban. Sigues con ${restantesActuales} puntos.`
       : `✦ Guardando ${puntosEfectivos} puntos (${formatoSoloDia(fecha)}) en ${categoria} para ${estado301[jugadorKey].nombre}...`;
   }
 
@@ -569,7 +606,7 @@ async function anadirPuntosManual() {
     const msgFinal = document.getElementById("mensaje-301");
     if (msgFinal) {
       msgFinal.textContent = tiradaNula
-        ? `✦ Tirada nula para ${estado301[jugadorKey].nombre}: ${puntosIntroducidos} superan los ${restantesActuales} puntos restantes. Se suman 0 puntos.`
+        ? `✦ Tirada nula para ${estado301[jugadorKey].nombre}: ${puntosIntroducidos} superan los ${restantesActuales} puntos que te quedaban. Sigues con ${restantesActuales} puntos.`
         : `✦ Añadidos ${puntosEfectivos} puntos (${formatoSoloDia(fecha)}) en ${categoria} para ${estado301[jugadorKey].nombre}.`;
     }
   } catch {
