@@ -16,6 +16,20 @@ const CATEGORIAS_ATRAPAR = [
   "Respuesta siete"
 ];
 
+const TEMAS_BASE_ATRAPAR = [
+  "Geografía",
+  "Deportes",
+  "Cultura",
+  "Literatura",
+  "Física",
+  "Química",
+  "Historia",
+  "Ciencia",
+  "Arte",
+  "Música",
+  "Cine y TV"
+];
+
 const PUNTOS_INICIALES_301 = 301;
 const RUTA_FONDO_CROMO = "./fondo-cromo.png";
 const RUTA_DORSO_CROMO = "./dorso-cromo.jpg";
@@ -153,6 +167,12 @@ function formatoSoloDia(fechaValor) {
   return String(fechaValor || "").trim();
 }
 
+function normalizarNombreTema(temaRaw) {
+  const limpio = String(temaRaw || "").trim();
+  if (!limpio) return "";
+  return limpio.charAt(0).toUpperCase() + limpio.slice(1).toLowerCase();
+}
+
 function crearEstadoJuego(registroLista, categoriasLista, juegoObjetivo = null) {
   const categoriasBase = () =>
     Object.fromEntries(categoriasLista.map((cat) => [cat, 0]));
@@ -207,15 +227,18 @@ function crearEstadoJuego(registroLista, categoriasLista, juegoObjetivo = null) 
     );
 
     if ((juegoObjetivo === "atrapa" || item.juego === "atrapa") && tieneRespuestasArray) {
+      const respNormalizadas = CATEGORIAS_ATRAPAR.map((_, idx) =>
+        Number(item.respuestas[idx] || 0)
+      );
+
       const totalFila =
         item.totalDia !== undefined && item.totalDia !== null && item.totalDia !== ""
           ? Number(item.totalDia)
-          : item.respuestas.reduce((acc, r) => acc + Number(r || 0), 0);
+          : respNormalizadas.reduce((acc, r) => acc + r, 0);
 
       CATEGORIAS_ATRAPAR.forEach((cat, idx) => {
-        const valCat = Number(item.respuestas[idx] || 0);
         estado[jugadorKey].categorias[cat] =
-          Number(estado[jugadorKey].categorias[cat] || 0) + valCat;
+          Number(estado[jugadorKey].categorias[cat] || 0) + respNormalizadas[idx];
       });
 
       estado.registro.push({
@@ -224,6 +247,7 @@ function crearEstadoJuego(registroLista, categoriasLista, juegoObjetivo = null) 
         jugadorNombre: estado[jugadorKey].nombre,
         categoria: "7 respuestas",
         puntos: Number(totalFila || 0),
+        respuestas: respNormalizadas,
         porcentaje,
         juego: "atrapa"
       });
@@ -276,11 +300,43 @@ function crearEstadoJuego(registroLista, categoriasLista, juegoObjetivo = null) 
 
 let estado301 = crearEstadoJuego([], CATEGORIAS_301, "301");
 let estadoAtrapa = crearEstadoJuego([], CATEGORIAS_ATRAPAR, "atrapa");
+let tematicasAtrapaPorFecha = {};
+let fechaEditorTemasAtrapa = obtenerFechaHoy();
+let asignacionDragTemas = ["", "", "", "", "", "", ""];
+let categoriasDisponiblesDrag = [...TEMAS_BASE_ATRAPAR];
+let preguntaArrastradaIdx = null;
 let cargandoSheet = false;
 let mostrarAnimacionGanador301 = false;
 let timerAnimacionGanador301 = null;
 let mostrarAnimacionGanadorAtrapa = false;
 let timerAnimacionGanadorAtrapa = null;
+
+function sincronizarCategoriasDisponibles() {
+  const conjunto = new Set(TEMAS_BASE_ATRAPAR.map((t) => normalizarNombreTema(t)));
+  for (const arr of Object.values(tematicasAtrapaPorFecha)) {
+    if (Array.isArray(arr)) {
+      arr.forEach((t) => {
+        const norm = normalizarNombreTema(t);
+        if (norm) conjunto.add(norm);
+      });
+    }
+  }
+  asignacionDragTemas.forEach((t) => {
+    const norm = normalizarNombreTema(t);
+    if (norm) conjunto.add(norm);
+  });
+  categoriasDisponiblesDrag = Array.from(conjunto);
+}
+
+function cargarAsignacionDragParaFecha(fechaISO) {
+  const f = normalizarFechaISO(fechaISO);
+  fechaEditorTemasAtrapa = f;
+  const guardados = tematicasAtrapaPorFecha[f] || [];
+  asignacionDragTemas = Array.from({ length: 7 }, (_, i) =>
+    normalizarNombreTema(guardados[i] || "")
+  );
+  sincronizarCategoriasDisponibles();
+}
 
 function obtenerApartadoActivoClave() {
   const titulo = (document.getElementById("titulo-apartado")?.textContent || "").trim();
@@ -312,8 +368,17 @@ async function cargarDesdeGoogleSheet() {
       if (hayFilasAtrapa) {
         estadoAtrapa = crearEstadoJuego(data.registro, CATEGORIAS_ATRAPAR, "atrapa");
       }
-      refrescarVistaActivaSiAplica();
     }
+    if (data.tematicasAtrapa && typeof data.tematicasAtrapa === "object" && !Array.isArray(data.tematicasAtrapa)) {
+      const limpio = {};
+      for (const [fKey, arr] of Object.entries(data.tematicasAtrapa)) {
+        const fIso = normalizarFechaISO(fKey);
+        limpio[fIso] = Array.isArray(arr) ? arr.map((t) => normalizarNombreTema(t)) : [];
+      }
+      tematicasAtrapaPorFecha = limpio;
+      cargarAsignacionDragParaFecha(fechaEditorTemasAtrapa);
+    }
+    refrescarVistaActivaSiAplica();
   } catch (err) {
     console.error("Error cargando desde Google Sheets:", err);
   } finally {
@@ -608,6 +673,7 @@ function cambiarApartado(clave, botonPulsado) {
   } else if (clave === "juego2") {
     tarjeta.style.maxWidth = "880px";
     tarjeta.style.width = "100%";
+    cargarAsignacionDragParaFecha(fechaEditorTemasAtrapa);
     activarAnimacionEntradaAtrapa();
     renderizarVistaAtrapa(zonaDinamica);
     cargarDesdeGoogleSheet();
@@ -861,6 +927,319 @@ function formularioAtrapaHTML() {
   `;
 }
 
+function cambiarFechaDragTemas(nuevaFecha) {
+  cargarAsignacionDragParaFecha(nuevaFecha);
+  refrescarVistaActivaSiAplica();
+}
+
+function iniciarArrastrePregunta(idx) {
+  preguntaArrastradaIdx = idx;
+}
+
+function permitirSoltarCategoria(evento) {
+  evento.preventDefault();
+}
+
+function soltarPreguntaEnCategoria(evento, categoriaNombre) {
+  evento.preventDefault();
+  if (preguntaArrastradaIdx === null || preguntaArrastradaIdx < 0 || preguntaArrastradaIdx > 6) {
+    return;
+  }
+  const catNorm = normalizarNombreTema(categoriaNombre);
+  if (!catNorm) return;
+
+  asignacionDragTemas[preguntaArrastradaIdx] = catNorm;
+  preguntaArrastradaIdx = null;
+  sincronizarCategoriasDisponibles();
+  refrescarVistaActivaSiAplica();
+}
+
+function quitarAsignacionPregunta(idx) {
+  if (idx >= 0 && idx < 7) {
+    asignacionDragTemas[idx] = "";
+    refrescarVistaActivaSiAplica();
+  }
+}
+
+function anadirNuevaCategoriaDrag() {
+  const inp = document.getElementById("inp-nueva-categoria-drag");
+  if (!inp) return;
+  const nueva = normalizarNombreTema(inp.value);
+  if (!nueva) return;
+  if (!categoriasDisponiblesDrag.includes(nueva)) {
+    categoriasDisponiblesDrag.push(nueva);
+  }
+  inp.value = "";
+  refrescarVistaActivaSiAplica();
+}
+
+async function guardarTematicasDiaAtrapa() {
+  const fecha = normalizarFechaISO(fechaEditorTemasAtrapa);
+  const temasLimpios = asignacionDragTemas.map((t) => normalizarNombreTema(t));
+  if (!temasLimpios.some((t) => t !== "")) return;
+
+  tematicasAtrapaPorFecha[fecha] = [...temasLimpios];
+  refrescarVistaActivaSiAplica();
+
+  try {
+    await enviarAGoogleSheet({
+      tipo: "categorias_atrapa",
+      fecha,
+      temas: temasLimpios
+    });
+    await new Promise((resolve) => setTimeout(resolve, 450));
+    await cargarDesdeGoogleSheet();
+  } catch (err) {
+    console.error("Error guardando temáticas en Google Sheets:", err);
+  }
+}
+
+function panelDragTemasAtrapaHTML() {
+  sincronizarCategoriasDisponibles();
+
+  const fichasPreguntas = Array.from({ length: 7 }, (_, idx) => {
+    const temaAsignado = asignacionDragTemas[idx];
+    const estiloFondo = temaAsignado
+      ? "linear-gradient(135deg, rgba(168, 226, 198, 0.85), rgba(203, 183, 242, 0.85))"
+      : "rgba(255, 255, 255, 0.86)";
+
+    return `
+      <div draggable="true"
+        ondragstart="iniciarArrastrePregunta(${idx})"
+        style="
+          cursor: grab;
+          user-select: none;
+          padding: 9px 12px;
+          border-radius: 14px;
+          border: 1.5px solid #b48bd8;
+          background: ${estiloFondo};
+          color: #3b2454;
+          font-weight: 800;
+          font-size: 0.88rem;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 8px;
+          box-shadow: 0 3px 8px rgba(136, 106, 162, 0.12);
+        ">
+        <span>⠿ Pregunta ${idx + 1}</span>
+        ${
+          temaAsignado
+            ? `<span style="display:inline-flex;align-items:center;gap:5px;background:#ffffff;color:#20634c;padding:2px 8px;border-radius:10px;font-size:0.78rem;">
+                ${escapeHtml(temaAsignado)}
+                <button type="button" onclick="quitarAsignacionPregunta(${idx})" title="Quitar unión"
+                  style="border:none;background:none;color:#94346c;font-weight:900;cursor:pointer;padding:0 2px;font-size:0.85rem;">×</button>
+              </span>`
+            : `<span style="font-size:0.76rem;color:#7a638f;font-weight:700;">Arrastrar →</span>`
+        }
+      </div>
+    `;
+  }).join("");
+
+  const cubosCategorias = categoriasDisponiblesDrag.map((cat) => {
+    const preguntasEnEstaCat = [];
+    asignacionDragTemas.forEach((t, idx) => {
+      if (t === cat) preguntasEnEstaCat.push(idx);
+    });
+
+    const badgesPreguntas = preguntasEnEstaCat.length
+      ? preguntasEnEstaCat
+          .map(
+            (idx) => `
+              <span style="display:inline-flex;align-items:center;gap:4px;background:#572f6b;color:#ffffff;padding:2px 8px;border-radius:10px;font-size:0.76rem;font-weight:800;">
+                P${idx + 1}
+                <button type="button" onclick="quitarAsignacionPregunta(${idx})" title="Quitar"
+                  style="border:none;background:none;color:#fde68a;font-weight:900;cursor:pointer;padding:0 1px;">×</button>
+              </span>
+            `
+          )
+          .join("")
+      : `<span style="font-size:0.74rem;color:#7a638f;font-weight:600;">Suelta preguntas aquí</span>`;
+
+    return `
+      <div ondragover="permitirSoltarCategoria(event)"
+        ondrop="soltarPreguntaEnCategoria(event, '${escapeAttr(cat)}')"
+        style="
+          min-height: 64px;
+          padding: 9px 11px;
+          border-radius: 15px;
+          border: 2px dashed ${preguntasEnEstaCat.length ? "#20634c" : "#bfa0dc"};
+          background: ${preguntasEnEstaCat.length ? "rgba(220, 244, 232, 0.9)" : "rgba(255, 255, 255, 0.72)"};
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          gap: 6px;
+          transition: background 0.15s ease;
+        ">
+        <div style="font-weight: 800; font-size: 0.88rem; color: #3b2454;">
+          ${escapeHtml(cat)}
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 4px; align-items: center;">
+          ${badgesPreguntas}
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  return `
+    <div style="background:linear-gradient(135deg,rgba(245,222,242,0.92),rgba(220,244,232,0.92));border:2px solid rgba(184,148,206,0.52);border-radius:22px;padding:16px;margin-bottom:18px;box-shadow:0 8px 20px rgba(136,106,162,0.14);">
+      <h3 style="margin:0 0 12px 0;font-size:1.05rem;color:#572f6b;">✦ Unir preguntas con su categoría</h3>
+
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px;">
+        <input id="inp-fecha-temas-atrapa" type="date" value="${escapeAttr(fechaEditorTemasAtrapa)}"
+          onchange="cambiarFechaDragTemas(this.value)"
+          style="padding:8px 11px;border-radius:14px;border:1.5px solid #bfa0dc;background:#fcf9fd;color:#3a224f;" />
+
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input id="inp-nueva-categoria-drag" type="text" placeholder="Nueva categoría..."
+            onkeydown="if(event.key==='Enter'){event.preventDefault();anadirNuevaCategoriaDrag();}"
+            style="padding:8px 11px;border-radius:14px;border:1.5px solid #bfa0dc;background:#fcf9fd;color:#3a224f;font-weight:700;font-size:0.86rem;" />
+          <button type="button" onclick="anadirNuevaCategoriaDrag()"
+            style="padding:8px 12px;border-radius:14px;border:1.5px solid #8ed8b6;background:#f4fcf8;color:#165b45;font-weight:800;cursor:pointer;font-size:0.84rem;">
+            + Añadir
+          </button>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:minmax(210px, 1fr) minmax(260px, 1.6fr);gap:14px;align-items:start;margin-bottom:14px;">
+        <div style="display:flex;flex-direction:column;gap:7px;">
+          <div style="font-size:0.84rem;font-weight:800;color:#572f6b;margin-bottom:2px;">Preguntas del día</div>
+          ${fichasPreguntas}
+        </div>
+
+        <div>
+          <div style="font-size:0.84rem;font-weight:800;color:#572f6b;margin-bottom:7px;">Categorías (suelta aquí cada pregunta)</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;">
+            ${cubosCategorias}
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-destello" onclick="guardarTematicasDiaAtrapa()"
+        style="padding:9px 18px;border-radius:14px;border:1.5px solid #b48bd8;background:linear-gradient(135deg,#a8e2c6 0%,#f0b8d6 55%,#cbb7f2 100%);color:#2b163b;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(154,118,178,0.25);">
+        ✦ Guardar categorías del día
+      </button>
+    </div>
+  `;
+}
+
+function calcularEstadisticasTematicasAtrapa(estadoJuego) {
+  const stats = {};
+
+  for (const item of estadoJuego.registro) {
+    if (item.juego !== "atrapa" || !Array.isArray(item.respuestas)) continue;
+    const fecha = normalizarFechaISO(item.fecha);
+    const temasDia = tematicasAtrapaPorFecha[fecha];
+    if (!Array.isArray(temasDia)) continue;
+
+    const key = item.jugadorKey === "j2" ? "j2" : "j1";
+
+    for (let i = 0; i < 7; i++) {
+      const tema = normalizarNombreTema(temasDia[i]);
+      if (!tema) continue;
+
+      if (!stats[tema]) {
+        stats[tema] = {
+          j1: { puntos: 0, aciertos: 0, fallos: 0 },
+          j2: { puntos: 0, aciertos: 0, fallos: 0 }
+        };
+      }
+
+      const pts = Number(item.respuestas[i] || 0);
+      stats[tema][key].puntos += pts;
+      if (pts > 0) {
+        stats[tema][key].aciertos += 1;
+      } else {
+        stats[tema][key].fallos += 1;
+      }
+    }
+  }
+
+  return stats;
+}
+
+function graficaCategoriasAtrapaHTML(estadoJuego) {
+  const stats = calcularEstadisticasTematicasAtrapa(estadoJuego);
+  const temas = Object.keys(stats).sort((a, b) => {
+    const totalA = stats[a].j1.puntos + stats[a].j2.puntos;
+    const totalB = stats[b].j1.puntos + stats[b].j2.puntos;
+    return totalB - totalA;
+  });
+
+  if (!temas.length) {
+    return `
+      <div style="background:linear-gradient(135deg,rgba(220,244,232,0.92),rgba(245,222,242,0.92));border:2px solid rgba(184,148,206,0.54);border-radius:22px;padding:16px;margin-bottom:18px;box-shadow:0 8px 20px rgba(136,106,162,0.14);">
+        <h3 style="margin:0 0 8px 0;font-size:1.05rem;color:#572f6b;">✦ Gráfica por categorías</h3>
+        <div style="font-size:0.92rem;color:#56386b;">
+          Arrastra las preguntas de un día a sus categorías y guarda para ver la comparativa visual entre ${escapeHtml(estadoJuego.j1.nombre)} y ${escapeHtml(estadoJuego.j2.nombre)}.
+        </div>
+      </div>
+    `;
+  }
+
+  const maxPuntosGlobal = Math.max(
+    1,
+    ...temas.flatMap((t) => [stats[t].j1.puntos, stats[t].j2.puntos])
+  );
+
+  const tarjetasTemas = temas.map((tema) => {
+    const s1 = stats[tema].j1;
+    const s2 = stats[tema].j2;
+    const ancho1 = Math.round((s1.puntos / maxPuntosGlobal) * 100);
+    const ancho2 = Math.round((s2.puntos / maxPuntosGlobal) * 100);
+
+    let liderTexto = "Empate";
+    let liderColor = "#572f6b";
+    if (s1.puntos > s2.puntos) {
+      liderTexto = `Mejor: ${estadoJuego.j1.nombre}`;
+      liderColor = "#20634c";
+    } else if (s2.puntos > s1.puntos) {
+      liderTexto = `Mejor: ${estadoJuego.j2.nombre}`;
+      liderColor = "#94346c";
+    }
+
+    return `
+      <div style="background:rgba(255,255,255,0.78);border:1.5px solid rgba(184,148,206,0.48);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-weight:800;font-size:0.98rem;color:#3b2454;">${escapeHtml(tema)}</span>
+          <span style="font-weight:800;font-size:0.82rem;color:${liderColor};background:rgba(255,255,255,0.9);padding:3px 10px;border-radius:12px;border:1px solid rgba(184,148,206,0.4);">
+            ${escapeHtml(liderTexto)}
+          </span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <div style="display:flex;justify-content:space-between;font-size:0.84rem;font-weight:800;color:#20634c;">
+            <span>${escapeHtml(estadoJuego.j1.nombre)} · ${escapeHtml(formatoPuntos(s1.puntos))}</span>
+            <span>${s1.aciertos} aciertos · ${s1.fallos} fallos</span>
+          </div>
+          <div style="width:100%;height:12px;background:rgba(142,216,182,0.25);border-radius:999px;overflow:hidden;">
+            <div style="width:${ancho1}%;height:100%;background:linear-gradient(90deg,#6bc99f,#20634c);border-radius:999px;transition:width 0.35s ease;"></div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <div style="display:flex;justify-content:space-between;font-size:0.84rem;font-weight:800;color:#94346c;">
+            <span>${escapeHtml(estadoJuego.j2.nombre)} · ${escapeHtml(formatoPuntos(s2.puntos))}</span>
+            <span>${s2.aciertos} aciertos · ${s2.fallos} fallos</span>
+          </div>
+          <div style="width:100%;height:12px;background:rgba(236,173,208,0.28);border-radius:999px;overflow:hidden;">
+            <div style="width:${ancho2}%;height:100%;background:linear-gradient(90deg,#ea92c2,#94346c);border-radius:999px;transition:width 0.35s ease;"></div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  return `
+    <div style="background:linear-gradient(135deg,rgba(220,244,232,0.92),rgba(245,222,242,0.92));border:2px solid rgba(184,148,206,0.54);border-radius:22px;padding:16px;margin-bottom:18px;box-shadow:0 8px 20px rgba(136,106,162,0.14);">
+      <h3 style="margin:0 0 12px 0;font-size:1.05rem;color:#572f6b;">✦ Quién es mejor en cada categoría</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;">
+        ${tarjetasTemas}
+      </div>
+    </div>
+  `;
+}
+
 function recuentoDardosHTML() {
   const rec1 = calcularRecorrido301("j1");
   const rec2 = calcularRecorrido301("j2");
@@ -1091,6 +1470,8 @@ function renderizarVistaAtrapa(contenedor) {
       </div>
 
       ${formularioAtrapaHTML()}
+      ${panelDragTemasAtrapaHTML()}
+      ${graficaCategoriasAtrapaHTML(estadoAtrapa)}
       ${recuentoRespuestasHTML(estadoAtrapa)}
       ${rachaHTML(estadoAtrapa)}
       ${registroDiasHTML(estadoAtrapa)}
