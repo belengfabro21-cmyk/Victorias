@@ -10,7 +10,7 @@ const PUNTOS_INICIALES_301 = 301;
 const RUTA_FONDO_CROMO = "./fondo-cromo.png";
 const RUTA_DORSO_CROMO = "./dorso-cromo.jpg";
 const RUTA_BOLA_DESTELLO = "./bola.png";
-const RUTA_FONDO_GENERAL = "./fondo.jpg";
+const RUTA_FONDO_GENERAL = "./fondo.png";
 const GIF_JUGADOR_1 = "./ale.gif";
 const GIF_JUGADOR_2 = "./belen.gif";
 
@@ -25,7 +25,7 @@ const URL_GOOGLE_SHEET = "https://script.google.com/macros/s/AKfycbyg0NuelB3fl98
 const apartados = {
   inicio: {
     titulo: "✦ Bienvenida ✦",
-    descripcion: "Elige un apartado en el menú de la izquierda para empezar a jugar y restar puntos en 301."
+    descripcion: "Aquí tienes cómo se juega a cada modo. Elige un apartado en el menú de la izquierda para empezar."
   },
   juego1: {
     titulo: "301",
@@ -370,6 +370,72 @@ function formatoPuntos(num) {
   return `${valor} ${valor === 1 ? "punto" : "puntos"}`;
 }
 
+function renderizarInicio(contenedor) {
+  contenedor.innerHTML = `
+    <div style="margin-top: 20px; text-align: left; display: grid; gap: 16px;">
+      <div style="
+        background: linear-gradient(135deg, rgba(220, 244, 232, 0.92), rgba(245, 222, 242, 0.92));
+        border: 2px solid rgba(184, 148, 206, 0.52);
+        border-radius: 22px;
+        padding: 18px 20px;
+        box-shadow: 0 8px 20px rgba(136, 106, 162, 0.14);
+      ">
+        <h3 style="margin: 0 0 12px 0; font-size: 1.12rem; color: #572f6b;">
+          🎯 301 · Cómo se juega
+        </h3>
+        <ol style="margin: 0; padding-left: 20px; display: grid; gap: 8px; color: #3b2454; font-size: 0.96rem; line-height: 1.48;">
+          <li>
+            <strong style="color: #20634c;">Empiezas con 301 puntos y tienes 5 dardos para una sola categoría.</strong>
+            Cada dardo es una respuesta.
+          </li>
+          <li>
+            <strong style="color: #94346c;">No respondes con un número, sino con una palabra</strong>
+            que lleva un número asociado, y ese valor se resta de tus puntos. Por ejemplo, en «millones de habitantes», responder «España» resta 49.
+          </li>
+          <li>
+            <strong style="color: #572f6b;">Tu objetivo es quedarte lo más cerca posible de 0.</strong>
+            ¡Llegar a 0 exacto es la diana perfecta! No es necesario usar los 5 dardos.
+          </li>
+          <li>
+            <strong style="color: #20634c;">Si el valor de tu respuesta es mayor que los puntos que te quedan,</strong>
+            ese dardo se pierde.
+          </li>
+        </ol>
+      </div>
+
+      <div style="
+        background: linear-gradient(135deg, rgba(225, 214, 246, 0.92), rgba(220, 244, 232, 0.92));
+        border: 2px solid rgba(184, 148, 206, 0.52);
+        border-radius: 22px;
+        padding: 18px 20px;
+        box-shadow: 0 8px 20px rgba(136, 106, 162, 0.14);
+      ">
+        <h3 style="margin: 0 0 12px 0; font-size: 1.12rem; color: #572f6b;">
+          ✦ Juego 2 · Cómo se juega
+        </h3>
+        <ol style="margin: 0; padding-left: 20px; display: grid; gap: 8px; color: #3b2454; font-size: 0.96rem; line-height: 1.48;">
+          <li>
+            <strong style="color: #94346c;">Responde a 7 preguntas.</strong>
+            Todas las respuestas son números.
+          </li>
+          <li>
+            <strong style="color: #20634c;">Haz tu apuesta</strong>
+            en la barra o escríbela.
+          </li>
+          <li>
+            <strong style="color: #572f6b;">Cuanto más cerca de la respuesta, más puntos sumas.</strong>
+            Si la clavas, ganas 100.
+          </li>
+          <li>
+            <strong style="color: #94346c;">Consigue la máxima puntuación:</strong>
+            hasta 700 puntos en total.
+          </li>
+        </ol>
+      </div>
+    </div>
+  `;
+}
+
 function renderizarJuegoSecundario(clave, contenedor) {
   const estilo = ESTILOS_JUEGO_EXTRA[clave];
   if (!estilo) {
@@ -411,6 +477,14 @@ function cambiarApartado(clave, botonPulsado) {
     activarAnimacionEntrada301();
     renderizarVista301(zonaDinamica);
     cargarDesdeGoogleSheet();
+  } else if (clave === "inicio") {
+    mostrarAnimacionGanador301 = false;
+    if (timerAnimacionGanador301) {
+      clearTimeout(timerAnimacionGanador301);
+    }
+    tarjeta.style.maxWidth = "720px";
+    tarjeta.style.width = "100%";
+    renderizarInicio(zonaDinamica);
   } else {
     mostrarAnimacionGanador301 = false;
     if (timerAnimacionGanador301) {
@@ -783,6 +857,7 @@ async function anadirPuntosManual() {
   }
 }
 
+renderizarInicio(document.getElementById("zona-dinamica"));
 cargarDesdeGoogleSheet();
 
 function escapeHtml(texto) {
