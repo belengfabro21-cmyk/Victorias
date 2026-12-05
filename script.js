@@ -7,7 +7,7 @@ const CATEGORIAS = [
 ];
 
 const PUNTOS_INICIALES_301 = 301;
-const RUTA_FONDO_CROMO = "./fondo-cromo.jpg";
+const RUTA_FONDO_CROMO = "./fondo-cromo.png";
 const RUTA_DORSO_CROMO = "./dorso-cromo.jpg";
 const RUTA_BOLA_DESTELLO = "./bola.png";
 const RUTA_FONDO_GENERAL = "./721be0821e88ff5c25c7e2b447aa8a88.jpg";
@@ -287,6 +287,33 @@ function obtenerPuntosPorDia() {
   return porDia;
 }
 
+function calcularRachasJugador(jugadorKey) {
+  const porDia = obtenerPuntosPorDia();
+  const fechasAsc = Object.keys(porDia).sort();
+
+  let rachaActual = 0;
+  let mejorRacha = 0;
+
+  for (const fecha of fechasAsc) {
+    const p1 = porDia[fecha].j1;
+    const p2 = porDia[fecha].j2;
+    const ganoHoy =
+      (jugadorKey === "j1" && p1 > p2) ||
+      (jugadorKey === "j2" && p2 > p1);
+
+    if (ganoHoy) {
+      rachaActual += 1;
+      if (rachaActual > mejorRacha) {
+        mejorRacha = rachaActual;
+      }
+    } else {
+      rachaActual = 0;
+    }
+  }
+
+  return { rachaActual, mejorRacha };
+}
+
 function totalDiasGanadosJugador(jugador) {
   const key = jugador === estado301.j2 ? "j2" : "j1";
   const porDia = obtenerPuntosPorDia();
@@ -381,406 +408,4 @@ function cambiarApartado(clave, botonPulsado) {
   if (clave === "juego1") {
     tarjeta.style.maxWidth = "880px";
     tarjeta.style.width = "100%";
-    activarAnimacionEntrada301();
-    renderizarVista301(zonaDinamica);
-    cargarDesdeGoogleSheet();
-  } else {
-    mostrarAnimacionGanador301 = false;
-    if (timerAnimacionGanador301) {
-      clearTimeout(timerAnimacionGanador301);
-    }
-    tarjeta.style.maxWidth = "540px";
-    tarjeta.style.width = "auto";
-    renderizarJuegoSecundario(clave, zonaDinamica);
-  }
-
-  document.querySelectorAll(".item-menu").forEach((boton) => {
-    boton.classList.remove("activo");
-  });
-  if (botonPulsado) {
-    botonPulsado.classList.add("activo");
-  }
-}
-
-function cromoVerticalHTML(jugador, colorBorde, haloPastel, esGanador = false) {
-  const totalAcumulado = sumaPuntosHechos(jugador);
-  const restantes = puntosRestantesJugador(jugador);
-  const diasGanados = totalDiasGanadosJugador(jugador);
-  const textoMarcador = `Total: ${formatoPuntos(totalAcumulado)}`;
-
-  const decoracionGanador = esGanador
-    ? `
-      <div class="corona-sola-301" aria-hidden="true">👑</div>
-      <img src="${escapeAttr(RUTA_BOLA_DESTELLO)}" alt="" class="bola-destello-cromo bola-pos-1" />
-      <img src="${escapeAttr(RUTA_BOLA_DESTELLO)}" alt="" class="bola-destello-cromo bola-pos-2" />
-      <img src="${escapeAttr(RUTA_BOLA_DESTELLO)}" alt="" class="bola-destello-cromo bola-pos-3" />
-      <img src="${escapeAttr(RUTA_BOLA_DESTELLO)}" alt="" class="bola-destello-cromo bola-pos-4" />
-      <img src="${escapeAttr(RUTA_BOLA_DESTELLO)}" alt="" class="bola-destello-cromo bola-pos-5" />
-      <img src="${escapeAttr(RUTA_BOLA_DESTELLO)}" alt="" class="bola-destello-cromo bola-pos-6" />
-      <img src="${escapeAttr(RUTA_BOLA_DESTELLO)}" alt="" class="bola-destello-cromo bola-pos-7" />
-      <img src="${escapeAttr(RUTA_BOLA_DESTELLO)}" alt="" class="bola-destello-cromo bola-pos-8" />
-    `
-    : "";
-
-  return `
-    <div data-cromo="vertical" class="cromo-escena" onclick="this.classList.toggle('volteada')" title="Haz clic para girar el cromo">
-      ${decoracionGanador}
-      <div class="cromo-3d">
-        <div class="cromo-cara" style="
-          background-image: url('${escapeAttr(RUTA_FONDO_CROMO)}');
-          background-size: 100% 100%;
-          background-position: center;
-          border: 4px solid ${colorBorde};
-          outline: 2px solid ${haloPastel};
-          box-shadow: 0 14px 28px rgba(136, 106, 162, 0.22), 0 0 16px ${haloPastel};
-        ">
-          <div style="
-            position: absolute;
-            top: 15.5%;
-            left: 13.6%;
-            width: 72.8%;
-            height: 37.1%;
-            overflow: hidden;
-            border-radius: 4px;
-            z-index: 1;
-          ">
-            <img src="${escapeAttr(jugador.gif)}" alt="${escapeAttr(jugador.nombre)}"
-              style="
-                width: 100%;
-                height: 100%;
-                object-fit: cover;
-                object-position: center;
-                display: block;
-              " />
-          </div>
-
-          <div style="
-            position: absolute;
-            top: 55.2%;
-            left: 14.5%;
-            width: 71%;
-            height: 23.5%;
-            z-index: 2;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            padding: 4px 8px;
-            pointer-events: none;
-          ">
-            <div style="
-              font-size: 1.25rem;
-              font-weight: 800;
-              color: #3b2454;
-              line-height: 1.2;
-              margin-bottom: 4px;
-            ">
-              ✦ ${escapeHtml(jugador.nombre)} ✦
-            </div>
-            <div style="
-              font-size: 1.05rem;
-              font-weight: 800;
-              color: #165b45;
-              line-height: 1.2;
-            ">
-              ${escapeHtml(textoMarcador)}
-            </div>
-          </div>
-        </div>
-
-        <div class="cromo-cara cromo-cara-trasera" style="
-          background-image: url('${escapeAttr(RUTA_DORSO_CROMO)}');
-          background-size: 100% 100%;
-          background-position: center;
-          border: 4px solid ${colorBorde};
-          outline: 2px solid ${haloPastel};
-          box-shadow: 0 14px 28px rgba(136, 106, 162, 0.22), 0 0 16px ${haloPastel};
-        ">
-          <div style="
-            background: rgba(24, 14, 42, 0.78);
-            padding: 16px 14px;
-            border-radius: 16px;
-            border: 1.5px solid ${colorBorde};
-            width: 100%;
-          ">
-            <div style="font-size: 1.2rem; font-weight: 800; margin-bottom: 10px;">
-              🎯 ${escapeHtml(jugador.nombre)}
-            </div>
-            <div style="font-size: 1rem; font-weight: 700; margin-bottom: 6px; color: #b9f3d8;">
-              Quedan ${escapeHtml(formatoPuntos(restantes))}
-            </div>
-            <div style="font-size: 0.95rem; font-weight: 700; margin-bottom: 6px; color: #f6c6e1;">
-              Acumulado: ${escapeHtml(formatoPuntos(totalAcumulado))}
-            </div>
-            <div style="font-size: 0.95rem; font-weight: 800; margin-bottom: 12px; color: #fde68a;">
-              Días ganador: ${escapeHtml(formatoDias(diasGanados))}
-            </div>
-            <div style="font-size: 0.78rem; opacity: 0.85;">
-              Clic para volver delante
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  `;
-}
-
-function graficaDardosHTML() {
-  const filasGrafica = CATEGORIAS.map((cat) => {
-    const p1 = Math.max(0, Number(estado301.j1.categorias[cat] || 0));
-    const p2 = Math.max(0, Number(estado301.j2.categorias[cat] || 0));
-    const totalCat = p1 + p2;
-
-    const pct1 = totalCat > 0 ? Math.round((p1 / totalCat) * 100) : 50;
-    const pct2 = totalCat > 0 ? 100 - pct1 : 50;
-
-    let liderTexto = "Empate";
-    if (p1 > p2) liderTexto = `👑 ${estado301.j1.nombre}`;
-    else if (p2 > p1) liderTexto = `👑 ${estado301.j2.nombre}`;
-
-    return `
-      <div style="margin-bottom:12px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:0.9rem;font-weight:800;margin-bottom:5px;color:#3f2354;flex-wrap:wrap;">
-          <span>🎯 ${escapeHtml(cat)}</span>
-          <span style="font-size:0.82rem;color:#20634c;">${escapeHtml(estado301.j1.nombre)}: ${escapeHtml(formatoPuntos(p1))}</span>
-          <span style="font-size:0.82rem;color:#94346c;">${escapeHtml(estado301.j2.nombre)}: ${escapeHtml(formatoPuntos(p2))}</span>
-          <span style="font-size:0.82rem;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,0.72);border:1px solid rgba(180,140,205,0.45);">${escapeHtml(liderTexto)}</span>
-        </div>
-        <div style="display:flex;height:14px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,0.65);border:1.5px solid rgba(180,140,205,0.45);">
-          <div style="width:${pct1}%;background:linear-gradient(90deg,#7fd4ae,#a8ebd0);transition:width 0.4s ease;"></div>
-          <div style="width:${pct2}%;background:linear-gradient(90deg,#f5b8d8,#e69bc4);transition:width 0.4s ease;"></div>
-        </div>
-      </div>
-    `;
-  }).join("");
-
-  return `
-    <div style="background:linear-gradient(135deg,rgba(245,222,242,0.9),rgba(220,244,232,0.9));border:2px solid rgba(184,148,206,0.48);border-radius:22px;padding:16px;margin-bottom:18px;box-shadow:0 8px 20px rgba(136,106,162,0.14);">
-      <h3 style="margin:0 0 12px 0;font-size:1.05rem;color:#572f6b;">✦ Quién suele clavarla antes por dardo</h3>
-      ${filasGrafica}
-    </div>
-  `;
-}
-
-function recuentoDardosHTML() {
-  const rec1 = calcularRecorrido301("j1");
-  const rec2 = calcularRecorrido301("j2");
-
-  const filas = CATEGORIAS.map((cat) => {
-    const info1 = rec1.porCategoria[cat];
-    const info2 = rec2.porCategoria[cat];
-
-    return `
-      <tr>
-        <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);font-weight:700;color:#452757;">🎯 ${escapeHtml(cat)}</td>
-        <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);color:#20634c;font-weight:800;">
-          ${escapeHtml(formatoPuntos(info1.anotado))} <span style="font-weight:700;color:#463257;">· Le quedan ${escapeHtml(formatoPuntos(info1.restantesDespues))}</span>
-        </td>
-        <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);color:#94346c;font-weight:800;">
-          ${escapeHtml(formatoPuntos(info2.anotado))} <span style="font-weight:700;color:#463257;">· Le quedan ${escapeHtml(formatoPuntos(info2.restantesDespues))}</span>
-        </td>
-      </tr>
-    `;
-  }).join("");
-
-  return `
-    <div style="background:linear-gradient(135deg,rgba(220,244,232,0.9),rgba(245,222,242,0.9));border:2px solid rgba(184,148,206,0.48);border-radius:22px;overflow:hidden;margin-bottom:18px;box-shadow:0 8px 20px rgba(136,106,162,0.14);">
-      <div style="overflow-x:auto;">
-        <table style="width:100%;border-collapse:collapse;font-size:0.95rem;">
-          <thead>
-            <tr style="background:linear-gradient(90deg,rgba(166,226,198,0.68),rgba(240,184,214,0.7),rgba(203,183,242,0.7));color:#402252;text-align:left;">
-              <th style="padding:10px 14px;">Dardo</th>
-              <th style="padding:10px 14px;">${escapeHtml(estado301.j1.nombre)}</th>
-              <th style="padding:10px 14px;">${escapeHtml(estado301.j2.nombre)}</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${filas}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  `;
-}
-
-function calcularGanadorDia(ptsJ1, ptsJ2) {
-  if (ptsJ1 > ptsJ2) return `✦ ${estado301.j1.nombre}`;
-  if (ptsJ2 > ptsJ1) return `✦ ${estado301.j2.nombre}`;
-  return "Empate";
-}
-
-function registroDiasHTML() {
-  const porDia = obtenerPuntosPorDia();
-  const fechasOrdenadas = Object.keys(porDia).sort().reverse();
-
-  const filas = fechasOrdenadas.length
-    ? fechasOrdenadas
-        .map((fecha) => {
-          const p1 = porDia[fecha].j1;
-          const p2 = porDia[fecha].j2;
-          const ganador = calcularGanadorDia(p1, p2);
-          return `
-            <tr>
-              <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);font-weight:700;color:#452757;">${escapeHtml(formatoSoloDia(fecha))}</td>
-              <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);color:#20634c;font-weight:800;">${escapeHtml(formatoPuntos(p1))}</td>
-              <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);color:#94346c;font-weight:800;">${escapeHtml(formatoPuntos(p2))}</td>
-              <td style="padding:9px 14px;border-bottom:1px solid rgba(182,146,204,0.28);color:#572f6b;font-weight:800;">${escapeHtml(ganador)}</td>
-            </tr>
-          `;
-        })
-        .join("")
-    : `
-      <tr>
-        <td colspan="4" style="padding:14px;text-align:center;color:#56386b;">${cargandoSheet ? "Cargando puntos..." : "Aún no hay puntos anotados por día."}</td>
-      </tr>
-    `;
-
-  return `
-    <div style="background:linear-gradient(135deg,rgba(245,222,242,0.9),rgba(220,244,232,0.9));border:2px solid rgba(223,155,192,0.58);border-radius:22px;padding:16px;box-shadow:0 8px 20px rgba(136,106,162,0.14);">
-      <h3 style="margin:0 0 12px 0;font-size:1.05rem;color:#572f6b;">✦ Registro de puntos</h3>
-      <div style="overflow-x:auto;">
-        <table style="width:100%;border-collapse:collapse;font-size:0.95rem;">
-          <thead>
-            <tr style="background:linear-gradient(90deg,rgba(203,183,242,0.72),rgba(240,184,214,0.72),rgba(166,226,198,0.72));color:#402252;text-align:left;">
-              <th style="padding:10px 14px;">Día</th>
-              <th style="padding:10px 14px;">${escapeHtml(estado301.j1.nombre)}</th>
-              <th style="padding:10px 14px;">${escapeHtml(estado301.j2.nombre)}</th>
-              <th style="padding:10px 14px;">Ganador</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${filas}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  `;
-}
-
-function renderizarVista301(contenedor) {
-  const ganadorActual = obtenerGanadorActual301();
-  const mostrarJ1 = mostrarAnimacionGanador301 && ganadorActual === "j1";
-  const mostrarJ2 = mostrarAnimacionGanador301 && ganadorActual === "j2";
-
-  const opcionesJugador = `
-    <option value="j1">${escapeHtml(estado301.j1.nombre)}</option>
-    <option value="j2">${escapeHtml(estado301.j2.nombre)}</option>
-  `;
-
-  const opcionesCategoria = CATEGORIAS.map(
-    (cat) => `<option value="${escapeAttr(cat)}">${escapeHtml(cat)}</option>`
-  ).join("");
-
-  contenedor.innerHTML = `
-    <div style="margin-top:18px;text-align:left;">
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px;margin-bottom:22px;padding-top:14px;">
-        ${cromoVerticalHTML(estado301.j1, "#8ed8b6", "rgba(142, 216, 182, 0.55)", mostrarJ1)}
-        ${cromoVerticalHTML(estado301.j2, "#ecadd0", "rgba(236, 173, 208, 0.55)", mostrarJ2)}
-      </div>
-
-      <div style="background:linear-gradient(135deg,rgba(225,214,246,0.9),rgba(220,244,232,0.9));border:2px solid rgba(184,148,206,0.48);border-radius:22px;padding:16px;margin-bottom:18px;box-shadow:0 8px 20px rgba(136,106,162,0.14);">
-        <h3 style="margin:0 0 12px 0;font-size:1.05rem;color:#572f6b;">♡ Añadir puntuación</h3>
-        <div style="display:flex;flex-wrap:wrap;gap:9px;align-items:center;">
-          <input id="inp-fecha" type="date" value="${escapeAttr(obtenerFechaHoy())}"
-            style="padding:8px 11px;border-radius:14px;border:1.5px solid #bfa0dc;background:#fcf9fd;color:#3a224f;" />
-          <select id="sel-jugador" style="padding:8px 11px;border-radius:14px;border:1.5px solid #bfa0dc;background:#fcf9fd;color:#3a224f;">
-            ${opcionesJugador}
-          </select>
-          <select id="sel-categoria" style="padding:8px 11px;border-radius:14px;border:1.5px solid #bfa0dc;background:#fcf9fd;color:#3a224f;">
-            ${opcionesCategoria}
-          </select>
-          <input id="inp-puntos" type="number" step="any" placeholder="Puntos"
-            style="width:110px;padding:8px 11px;border-radius:14px;border:1.5px solid #bfa0dc;background:#fcf9fd;color:#3a224f;" />
-          <button type="button" class="btn-destello" onclick="anadirPuntosManual()"
-            style="padding:9px 18px;border-radius:14px;border:1.5px solid #b48bd8;background:linear-gradient(135deg,#a8e2c6 0%,#f0b8d6 55%,#cbb7f2 100%);color:#2b163b;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(154,118,178,0.25);">
-            ✦ Guardar puntos
-          </button>
-        </div>
-        <p id="mensaje-301" style="margin:10px 0 0 0;min-height:18px;font-size:0.88rem;font-weight:700;color:#236650;"></p>
-      </div>
-
-      ${graficaDardosHTML()}
-      ${recuentoDardosHTML()}
-      ${registroDiasHTML()}
-    </div>
-  `;
-}
-
-async function anadirPuntosManual() {
-  const fechaEl = document.getElementById("inp-fecha");
-  const jugadorEl = document.getElementById("sel-jugador");
-  const categoriaEl = document.getElementById("sel-categoria");
-  const inputPuntos = document.getElementById("inp-puntos");
-  const msg = document.getElementById("mensaje-301");
-
-  if (!jugadorEl || !categoriaEl || !inputPuntos) return;
-
-  const fecha = normalizarFechaISO((fechaEl && fechaEl.value) || obtenerFechaHoy());
-  const jugadorKey = jugadorEl.value;
-  const categoria = categoriaEl.value;
-  const puntosIntroducidos = Number(inputPuntos.value);
-
-  if (inputPuntos.value === "" || Number.isNaN(puntosIntroducidos)) {
-    if (msg) msg.textContent = "Escribe una cantidad de puntos válida.";
-    return;
-  }
-
-  const restantesActuales = puntosRestantesJugador(estado301[jugadorKey]);
-  const tiradaNula = puntosIntroducidos > restantesActuales;
-  const puntosEfectivos = tiradaNula ? 0 : puntosIntroducidos;
-  const totalAcumuladoJugador = sumaPuntosHechos(estado301[jugadorKey]) + puntosEfectivos;
-  const puntosRestantesDespues = Math.max(0, restantesActuales - puntosEfectivos);
-
-  const nuevoItem = {
-    fecha,
-    jugadorKey,
-    jugadorNombre: estado301[jugadorKey].nombre,
-    categoria,
-    puntos: puntosEfectivos,
-    totalAcumulado: totalAcumuladoJugador,
-    puntosRestantes: puntosRestantesDespues
-  };
-
-  estado301[jugadorKey].categorias[categoria] =
-    Number(estado301[jugadorKey].categorias[categoria] || 0) + puntosEfectivos;
-  estado301.registro.push(nuevoItem);
-
-  renderizarVista301(document.getElementById("zona-dinamica"));
-  const nuevoMsg = document.getElementById("mensaje-301");
-  if (nuevoMsg) {
-    nuevoMsg.textContent = tiradaNula
-      ? `✦ Tirada nula para ${estado301[jugadorKey].nombre}: ${puntosIntroducidos} superan los ${restantesActuales} puntos que te quedaban. Sigues con ${restantesActuales} puntos.`
-      : `✦ Guardando ${puntosEfectivos} puntos (${formatoSoloDia(fecha)}) en ${categoria} para ${estado301[jugadorKey].nombre}...`;
-  }
-
-  try {
-    await enviarAGoogleSheet(nuevoItem);
-    await cargarDesdeGoogleSheet();
-    const msgFinal = document.getElementById("mensaje-301");
-    if (msgFinal) {
-      msgFinal.textContent = tiradaNula
-        ? `✦ Tirada nula para ${estado301[jugadorKey].nombre}: ${puntosIntroducidos} superan los ${restantesActuales} puntos que te quedaban. Sigues con ${restantesActuales} puntos.`
-        : `✦ Añadidos ${puntosEfectivos} puntos (${formatoSoloDia(fecha)}) en ${categoria} para ${estado301[jugadorKey].nombre}.`;
-    }
-  } catch {
-    const msgErr = document.getElementById("mensaje-301");
-    if (msgErr) {
-      msgErr.textContent = "No se pudo sincronizar con Google Sheets en este momento.";
-    }
-  }
-}
-
-cargarDesdeGoogleSheet();
-
-function escapeHtml(texto) {
-  return String(texto)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-}
-
-function escapeAttr(texto) {
-  return escapeHtml(texto).replaceAll("'", "&#39;");
-}
+    activar
