@@ -12,6 +12,12 @@ const RUTA_FONDO_GENERAL = "./721be0821e88ff5c25c7e2b447aa8a88.jpg";
 const GIF_JUGADOR_1 = "./ale.gif";
 const GIF_JUGADOR_2 = "./belen.gif";
 
+const IMAGENES_DESTELLO = [
+  "./gato.png",
+  "./gengar.png",
+  "./pato.png"
+];
+
 const URL_GOOGLE_SHEET = "https://script.google.com/macros/s/AKfycbyg0NuelB3fl98alJtsJdgh2RRYuCmxSibjvSazjDpEljYRtmgfwU5J7u6Lgv0nsOuuww/exec";
 
 const apartados = {
@@ -47,9 +53,6 @@ const ESTILOS_JUEGO_EXTRA = {
 };
 
 function lanzarDestello(x, y) {
-  const simbolos = ["✦", "✧", "⋆", "♡", "✿", "❀"];
-  const colores = ["#ec4899", "#a855f7", "#10b981", "#f472b6", "#c084fc"];
-
   const onda = document.createElement("span");
   onda.className = "destello-onda";
   onda.style.left = `${x}px`;
@@ -57,18 +60,19 @@ function lanzarDestello(x, y) {
   document.body.appendChild(onda);
   setTimeout(() => onda.remove(), 560);
 
-  for (let i = 0; i < 7; i++) {
-    const angulo = (Math.PI * 2 * i) / 7 + (Math.random() * 0.4 - 0.2);
-    const distancia = 28 + Math.random() * 28;
+  const cantidad = 6;
+  for (let i = 0; i < cantidad; i++) {
+    const angulo = (Math.PI * 2 * i) / cantidad + (Math.random() * 0.4 - 0.2);
+    const distancia = 30 + Math.random() * 28;
     const dx = `${Math.cos(angulo) * distancia}px`;
     const dy = `${Math.sin(angulo) * distancia}px`;
 
-    const spark = document.createElement("span");
+    const spark = document.createElement("img");
+    spark.src = IMAGENES_DESTELLO[i % IMAGENES_DESTELLO.length];
+    spark.alt = "";
     spark.className = "destello-particula";
-    spark.textContent = simbolos[i % simbolos.length];
     spark.style.left = `${x}px`;
     spark.style.top = `${y}px`;
-    spark.style.color = colores[i % colores.length];
     spark.style.setProperty("--dx", dx);
     spark.style.setProperty("--dy", dy);
     document.body.appendChild(spark);
