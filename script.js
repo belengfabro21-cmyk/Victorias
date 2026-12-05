@@ -111,7 +111,7 @@ function normalizarFechaISO(valor) {
   const texto = String(valor || "").trim();
   if (!texto) return obtenerFechaHoy();
 
-  const matchISO = texto.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  const matchISO = texto.match(/(\d{4})-(\d{2})-(\d{2})/);
   if (matchISO) {
     return `${matchISO[1]}-${matchISO[2]}-${matchISO[3]}`;
   }
@@ -122,11 +122,6 @@ function normalizarFechaISO(valor) {
     const mes = matchBarra[2].padStart(2, "0");
     const anio = matchBarra[3];
     return `${anio}-${mes}-${dia}`;
-  }
-
-  const matchSoloFecha = texto.match(/(\d{4})-(\d{2})-(\d{2})/);
-  if (matchSoloFecha) {
-    return `${matchSoloFecha[1]}-${matchSoloFecha[2]}-${matchSoloFecha[3]}`;
   }
 
   return texto;
