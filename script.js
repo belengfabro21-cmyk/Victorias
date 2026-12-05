@@ -124,9 +124,9 @@ function normalizarFechaISO(valor) {
     return `${anio}-${mes}-${dia}`;
   }
 
-  const fechaParseada = new Date(texto);
-  if (!Number.isNaN(fechaParseada.getTime())) {
-    return formatearFechaISO(fechaParseada);
+  const matchSoloFecha = texto.match(/(\d{4})-(\d{2})-(\d{2})/);
+  if (matchSoloFecha) {
+    return `${matchSoloFecha[1]}-${matchSoloFecha[2]}-${matchSoloFecha[3]}`;
   }
 
   return texto;
@@ -745,11 +745,7 @@ function recalcularResumen301Formulario() {
   });
 
   const sim = simularTiradas301(restantesBase, valores);
-  const nulas = sim.pasos.filter((p) => p.nula).length;
-  resumenTxt.textContent =
-    nulas > 0
-      ? `${formatoPuntos(sim.restantesFinales)} (${nulas} ${nulas === 1 ? "dardo nulo" : "dardos nulos"})`
-      : formatoPuntos(sim.restantesFinales);
+  resumenTxt.textContent = formatoPuntos(sim.restantesFinales);
 }
 
 function formulario301HTML() {
@@ -770,7 +766,7 @@ function formulario301HTML() {
 
   return `
     <div style="background:linear-gradient(135deg,rgba(225,214,246,0.9),rgba(220,244,232,0.9));border:2px solid rgba(184,148,206,0.48);border-radius:22px;padding:16px;margin-bottom:18px;box-shadow:0 8px 20px rgba(136,106,162,0.14);">
-      <h3 style="margin:0 0 12px 0;font-size:1.05rem;color:#572f6b;">♡ Añadir puntuación de la ronda (5 dardos)</h3>
+      <h3 style="margin:0 0 12px 0;font-size:1.05rem;color:#572f6b;">♡ Añadir puntuación de la ronda</h3>
       <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;">
         <input id="inp-fecha-301" type="date" value="${escapeAttr(obtenerFechaHoy())}"
           style="padding:8px 11px;border-radius:14px;border:1.5px solid #bfa0dc;background:#fcf9fd;color:#3a224f;" />
@@ -790,7 +786,6 @@ function formulario301HTML() {
         style="padding:9px 18px;border-radius:14px;border:1.5px solid #b48bd8;background:linear-gradient(135deg,#a8e2c6 0%,#f0b8d6 55%,#cbb7f2 100%);color:#2b163b;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(154,118,178,0.25);">
         ✦ Guardar los 5 dardos
       </button>
-      <p id="mensaje-301" style="margin:10px 0 0 0;min-height:18px;font-size:0.88rem;font-weight:700;color:#236650;"></p>
     </div>
   `;
 }
@@ -1095,7 +1090,6 @@ function renderizarVistaAtrapa(contenedor) {
 async function anadirPuntosManual() {
   const fechaEl = document.getElementById("inp-fecha-301");
   const jugadorEl = document.getElementById("sel-jugador-301");
-  const msg = document.getElementById("mensaje-301");
 
   if (!jugadorEl) return;
 
@@ -1108,10 +1102,7 @@ async function anadirPuntosManual() {
   });
 
   const hayAlgunValor = dardosRaw.some((v) => v !== "" && !Number.isNaN(Number(v)));
-  if (!hayAlgunValor) {
-    if (msg) msg.textContent = "Escribe los puntos de al menos un dardo.";
-    return;
-  }
+  if (!hayAlgunValor) return;
 
   const restantesBase = puntosRestantesJugador(estado301[jugadorKey]);
   const simulacion = simularTiradas301(restantesBase, dardosRaw);
@@ -1137,27 +1128,14 @@ async function anadirPuntosManual() {
   };
 
   estado301.registro.push(filaUnica);
-  const nulasCount = simulacion.pasos.filter((p) => p.nula).length;
-
   renderizarVista301(document.getElementById("zona-dinamica"));
-  const nuevoMsg = document.getElementById("mensaje-301");
-  if (nuevoMsg) {
-    nuevoMsg.textContent = `✦ Guardando ronda de 5 dardos (${formatoSoloDia(fecha)}) para ${estado301[jugadorKey].nombre}...`;
-  }
 
   try {
     await enviarAGoogleSheet(filaUnica);
+    await new Promise((resolve) => setTimeout(resolve, 450));
     await cargarDesdeGoogleSheet();
-    const msgFinal = document.getElementById("mensaje-301");
-    if (msgFinal) {
-      const avisoNulas = nulasCount > 0 ? ` (${nulasCount} ${nulasCount === 1 ? "dardo nulo" : "dardos nulos"})` : "";
-      msgFinal.textContent = `✦ Guardada en 1 sola fila para ${estado301[jugadorKey].nombre}: sumados ${formatoPuntos(simulacion.sumaEfectiva)}, quedan ${formatoPuntos(simulacion.restantesFinales)}${avisoNulas}.`;
-    }
-  } catch {
-    const msgErr = document.getElementById("mensaje-301");
-    if (msgErr) {
-      msgErr.textContent = "No se pudo sincronizar con Google Sheets en este momento.";
-    }
+  } catch (err) {
+    console.error("Error sincronizando con Google Sheets:", err);
   }
 }
 
@@ -1216,6 +1194,7 @@ async function anadirPuntosAtrapaManual() {
 
   try {
     await enviarAGoogleSheet(filaUnica);
+    await new Promise((resolve) => setTimeout(resolve, 450));
     await cargarDesdeGoogleSheet();
   } catch (err) {
     console.error("Error sincronizando con Google Sheets:", err);
