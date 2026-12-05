@@ -8,7 +8,7 @@ html,
 body {
   font-family: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
   background-color: #dfeee7;
-  background-image: url("./721be0821e88ff5c25c7e2b447aa8a88.jpg"); /* Cambia la extensión si es .png o .webp */
+  background-image: url("./721be0821e88ff5c25c7e2b447aa8a88.jpg");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -25,7 +25,14 @@ body {
 
 .menu-lateral {
   width: 230px;
-  background: linear-gradient(180deg, #cde8dc 0%, #efd4e3 55%, #dcd0f2 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(205, 232, 220, 0.58) 0%,
+    rgba(239, 212, 227, 0.58) 55%,
+    rgba(220, 208, 242, 0.62) 100%
+  );
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   padding: 22px 18px;
   border-right: 2px solid rgba(182, 146, 204, 0.45);
   flex-shrink: 0;
@@ -212,96 +219,73 @@ body {
   color: #fdf7ff;
 }
 
-/* Animación temporal de corona y estrellas al entrar en 301 */
-.banner-ganador-301 {
+/* Corona limpia y destellos con bola.png alrededor del cromo al entrar en 301 */
+.corona-sola-301 {
   position: absolute;
-  top: -18px;
+  top: -24px;
   left: 50%;
-  transform: translateX(-50%);
-  z-index: 20;
+  z-index: 25;
   pointer-events: none;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
-  border-radius: 999px;
-  background: linear-gradient(135deg, #fff5b8 0%, #ffd269 55%, #f9a8d4 100%);
-  border: 2px solid #eab308;
-  color: #3b1c54;
-  font-size: 1.05rem;
-  font-weight: 800;
-  white-space: nowrap;
-  box-shadow: 0 6px 18px rgba(234, 179, 8, 0.45), 0 0 14px rgba(255, 255, 255, 0.9);
-  animation: coronaAparicionSalida 3.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  font-size: 2.1rem;
+  line-height: 1;
+  filter: drop-shadow(0 0 8px rgba(255, 240, 150, 0.95)) drop-shadow(0 4px 10px rgba(180, 120, 20, 0.45));
+  animation: coronaFlotarDesvanecer 3.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.estrella-flotante {
+.bola-destello-cromo {
   position: absolute;
-  z-index: 20;
+  z-index: 24;
   pointer-events: none;
-  font-size: 1.15rem;
-  color: #facc15;
-  text-shadow: 0 0 8px #ffffff, 0 0 14px #f472b6;
-  animation: estrellaPopDesvanecer 3.4s ease-out forwards;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 12px rgba(244, 114, 182, 0.75));
+  animation: bolaBrillarDesvanecer 3.4s ease-in-out forwards;
 }
 
-.estrella-izq {
-  top: -12px;
-  left: 6%;
-  --rot: -20deg;
-}
+.bola-pos-1 { top: -10px; left: 10%; --rot: -18deg; }
+.bola-pos-2 { top: -10px; right: 10%; --rot: 22deg; }
+.bola-pos-3 { top: 22%; left: -12px; --rot: -25deg; }
+.bola-pos-4 { top: 22%; right: -12px; --rot: 25deg; }
+.bola-pos-5 { top: 56%; left: -12px; --rot: 18deg; }
+.bola-pos-6 { top: 56%; right: -12px; --rot: -18deg; }
+.bola-pos-7 { bottom: -10px; left: 16%; --rot: -20deg; }
+.bola-pos-8 { bottom: -10px; right: 16%; --rot: 20deg; }
 
-.estrella-der {
-  top: -12px;
-  right: 6%;
-  --rot: 20deg;
-}
-
-.estrella-baja-izq {
-  top: 24%;
-  left: -10px;
-  --rot: -15deg;
-}
-
-.estrella-baja-der {
-  top: 24%;
-  right: -10px;
-  --rot: 15deg;
-}
-
-@keyframes coronaAparicionSalida {
+@keyframes coronaFlotarDesvanecer {
   0% {
     opacity: 0;
-    transform: translate(-50%, -14px) scale(0.5);
-  }
-  15% {
-    opacity: 1;
-    transform: translate(-50%, 0) scale(1.12);
-  }
-  25% {
-    transform: translate(-50%, -2px) scale(1);
-  }
-  75% {
-    opacity: 1;
-    transform: translate(-50%, 0) scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -10px) scale(0.85);
-  }
-}
-
-@keyframes estrellaPopDesvanecer {
-  0% {
-    opacity: 0;
-    transform: scale(0.3) rotate(0deg);
+    transform: translate(-50%, -14px) scale(0.45) rotate(-12deg);
   }
   18% {
     opacity: 1;
-    transform: scale(1.25) rotate(var(--rot));
+    transform: translate(-50%, 0) scale(1.18) rotate(4deg);
+  }
+  45% {
+    opacity: 1;
+    transform: translate(-50%, -4px) scale(1.04) rotate(-3deg);
+  }
+  75% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -12px) scale(0.75) rotate(8deg);
+  }
+}
+
+@keyframes bolaBrillarDesvanecer {
+  0% {
+    opacity: 0;
+    transform: scale(0.25) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1.22) rotate(var(--rot));
   }
   50% {
-    opacity: 1;
+    opacity: 0.95;
     transform: scale(0.95) rotate(calc(var(--rot) * -1));
   }
   75% {
@@ -310,7 +294,7 @@ body {
   }
   100% {
     opacity: 0;
-    transform: scale(0.4) rotate(45deg);
+    transform: scale(0.3) rotate(55deg);
   }
 }
 
