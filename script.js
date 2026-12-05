@@ -428,11 +428,13 @@ function cambiarApartado(clave, botonPulsado) {
     botonPulsado.classList.add("activo");
   }
 }
-function cromoVerticalHTML(jugador, colorBorde, haloPastel, esGanador = false) {
+
+function cromoVerticalHTML(jugador, colorBorde, haloPastel, esGanador = false, animarEntrada = false) {
   const totalAcumulado = sumaPuntosHechos(jugador);
   const restantes = puntosRestantesJugador(jugador);
   const diasGanados = totalDiasGanadosJugador(jugador);
   const textoMarcador = `Total: ${formatoPuntos(totalAcumulado)}`;
+  const claseEntrada = animarEntrada ? " animacion-entrada-ganador" : "";
 
   const decoracionGanador = esGanador
     ? `
@@ -449,7 +451,7 @@ function cromoVerticalHTML(jugador, colorBorde, haloPastel, esGanador = false) {
     : "";
 
   return `
-    <div data-cromo="vertical" class="cromo-escena" onclick="this.classList.toggle('volteada')" title="Haz clic para girar el cromo">
+    <div data-cromo="vertical" class="cromo-escena${claseEntrada}" onclick="this.classList.remove('animacion-entrada-ganador'); this.classList.toggle('volteada')" title="Haz clic para girar el cromo">
       ${decoracionGanador}
       <div class="cromo-3d">
         <div class="cromo-cara" style="
@@ -712,8 +714,8 @@ function renderizarVista301(contenedor) {
   contenedor.innerHTML = `
     <div style="margin-top:18px;text-align:left;">
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px;margin-bottom:22px;padding-top:14px;">
-        ${cromoVerticalHTML(estado301.j1, "#8ed8b6", "rgba(142, 216, 182, 0.55)", mostrarJ1)}
-        ${cromoVerticalHTML(estado301.j2, "#ecadd0", "rgba(236, 173, 208, 0.55)", mostrarJ2)}
+        ${cromoVerticalHTML(estado301.j1, "#8ed8b6", "rgba(142, 216, 182, 0.55)", mostrarJ1, mostrarJ1)}
+        ${cromoVerticalHTML(estado301.j2, "#ecadd0", "rgba(236, 173, 208, 0.55)", mostrarJ2, mostrarJ2)}
       </div>
 
       ${formularioPuntuacionHTML()}
