@@ -8,6 +8,7 @@ const CATEGORIAS = [
 
 const PUNTOS_INICIALES_301 = 301;
 const RUTA_FONDO_CROMO = "./fondo-cromo.jpg";
+const RUTA_FONDO_GENERAL = "./721be0821e88ff5c25c7e2b447aa8a88.jpg";
 const GIF_JUGADOR_1 = "./ale.gif";
 const GIF_JUGADOR_2 = "./belen.gif";
 
@@ -289,49 +290,68 @@ function cromoVerticalHTML(jugador, colorBorde, haloPastel) {
     <div data-cromo="vertical" style="
       position: relative;
       width: 100%;
-      max-width: 245px;
-      aspect-ratio: 2 / 3;
+      max-width: 260px;
+      aspect-ratio: 3 / 4.2;
       margin: 0 auto;
       background-image: url('${escapeAttr(RUTA_FONDO_CROMO)}');
       background-size: 100% 100%;
       background-position: center;
       border: 4px solid ${colorBorde};
       outline: 2px solid ${haloPastel};
-      border-radius: 24px;
-      padding: 14px 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
+      border-radius: 20px;
+      overflow: hidden;
       box-shadow: 0 14px 28px rgba(136, 106, 162, 0.22), 0 0 16px ${haloPastel};
     ">
-      <img src="${escapeAttr(jugador.gif)}" alt="${escapeAttr(jugador.nombre)}"
-        style="
-          position: absolute;
-          top: 23.5%;
-          left: 50%;
-          transform: translateX(-50%);
-          width: 73%;
-          height: 33.5%;
-          object-fit: contain;
-          display: block;
-          filter: drop-shadow(0 4px 8px rgba(68, 42, 88, 0.2));
-        " />
+      <div style="
+        position: absolute;
+        top: 20.8%;
+        left: 13.6%;
+        width: 72.8%;
+        height: 31.8%;
+        overflow: hidden;
+        border-radius: 4px;
+        z-index: 1;
+      ">
+        <img src="${escapeAttr(jugador.gif)}" alt="${escapeAttr(jugador.nombre)}"
+          style="
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+          " />
+      </div>
 
       <div style="
-        position: relative;
+        position: absolute;
+        top: 55.2%;
+        left: 14.5%;
+        width: 71%;
+        height: 23.5%;
         z-index: 2;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
         text-align: center;
-        background: rgba(252, 246, 252, 0.92);
-        padding: 6px 14px;
-        border-radius: 16px;
-        border: 1.5px solid ${colorBorde};
-        box-shadow: 0 4px 12px rgba(120, 92, 146, 0.16);
+        padding: 4px 8px;
+        pointer-events: none;
       ">
-        <div style="font-size:1.15rem;font-weight:800;color:#4e2b63;line-height:1.15;">
+        <div style="
+          font-size: 1.25rem;
+          font-weight: 800;
+          color: #3b2454;
+          line-height: 1.2;
+          margin-bottom: 4px;
+        ">
           ✦ ${escapeHtml(jugador.nombre)} ✦
         </div>
-        <div style="font-size:0.96rem;font-weight:800;color:#21644e;margin-top:2px;line-height:1.15;">
+        <div style="
+          font-size: 1.05rem;
+          font-weight: 800;
+          color: #165b45;
+          line-height: 1.2;
+        ">
           ${escapeHtml(textoMarcador)}
         </div>
       </div>
