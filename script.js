@@ -508,3 +508,4 @@ async function anadirPuntosManual() {
   const fecha = normalizarFechaISO((fechaEl && fechaEl.value) || obtenerFechaHoy());
   const jugadorKey = jugadorEl.value;
   const categoria = categoriaEl.value
+  }
