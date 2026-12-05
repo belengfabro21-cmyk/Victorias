@@ -32,8 +32,8 @@ const apartados = {
     descripcion: ""
   },
   juego2: {
-    titulo: "Juego 2",
-    descripcion: "Aquí irá el contenido o las reglas de tu segundo juego en tonos pastel."
+    titulo: "Atrapa la respuesta",
+    descripcion: "Aquí irá el contenido o las reglas de Atrapa la respuesta en tonos pastel."
   },
   juego3: {
     titulo: "Juego 3",
@@ -362,7 +362,7 @@ function activarAnimacionEntrada301() {
     if (zonaDinamica && btnActivo && btnActivo.textContent.trim() === "301") {
       renderizarVista301(zonaDinamica);
     }
-  }, 3450);
+  }, 3550);
 }
 
 function formatoPuntos(num) {
@@ -372,12 +372,12 @@ function formatoPuntos(num) {
 
 function renderizarInicio(contenedor) {
   contenedor.innerHTML = `
-    <div style="margin-top: 20px; text-align: left; display: grid; gap: 16px;">
-      <div style="
-        background: linear-gradient(135deg, rgba(220, 244, 232, 0.92), rgba(245, 222, 242, 0.92));
-        border: 2px solid rgba(184, 148, 206, 0.52);
+    <div style="margin-top: 20px; text-align: left; display: grid; gap: 18px;">
+      <div class="bocadillo-red-cazamariposas" style="
+        background: linear-gradient(135deg, rgba(220, 244, 232, 0.94), rgba(245, 222, 242, 0.94));
+        border: 2px solid rgba(184, 148, 206, 0.54);
         border-radius: 22px;
-        padding: 18px 20px;
+        padding: 18px 22px;
         box-shadow: 0 8px 20px rgba(136, 106, 162, 0.14);
       ">
         <h3 style="margin: 0 0 12px 0; font-size: 1.12rem; color: #572f6b;">
@@ -403,15 +403,15 @@ function renderizarInicio(contenedor) {
         </ol>
       </div>
 
-      <div style="
-        background: linear-gradient(135deg, rgba(225, 214, 246, 0.92), rgba(220, 244, 232, 0.92));
-        border: 2px solid rgba(184, 148, 206, 0.52);
+      <div class="bocadillo-red-cazamariposas" style="
+        background: linear-gradient(135deg, rgba(225, 214, 246, 0.94), rgba(220, 244, 232, 0.94));
+        border: 2px solid rgba(184, 148, 206, 0.54);
         border-radius: 22px;
-        padding: 18px 20px;
+        padding: 18px 22px;
         box-shadow: 0 8px 20px rgba(136, 106, 162, 0.14);
       ">
         <h3 style="margin: 0 0 12px 0; font-size: 1.12rem; color: #572f6b;">
-          ✦ Juego 2 · Cómo se juega
+          ✦ Atrapa la respuesta · Cómo se juega
         </h3>
         <ol style="margin: 0; padding-left: 20px; display: grid; gap: 8px; color: #3b2454; font-size: 0.96rem; line-height: 1.48;">
           <li>
@@ -482,7 +482,7 @@ function cambiarApartado(clave, botonPulsado) {
     if (timerAnimacionGanador301) {
       clearTimeout(timerAnimacionGanador301);
     }
-    tarjeta.style.maxWidth = "720px";
+    tarjeta.style.maxWidth = "760px";
     tarjeta.style.width = "100%";
     renderizarInicio(zonaDinamica);
   } else {
@@ -535,6 +535,7 @@ function cromoVerticalHTML(jugador, colorBorde, haloPastel, esGanador = false, a
           outline: 2px solid ${haloPastel};
           box-shadow: 0 14px 28px rgba(136, 106, 162, 0.22), 0 0 16px ${haloPastel};
         ">
+          <div class="reflejo-luz-3d" aria-hidden="true"></div>
           <div style="
             position: absolute;
             top: 15.5%;
@@ -598,6 +599,7 @@ function cromoVerticalHTML(jugador, colorBorde, haloPastel, esGanador = false, a
           outline: 2px solid ${haloPastel};
           box-shadow: 0 14px 28px rgba(136, 106, 162, 0.22), 0 0 16px ${haloPastel};
         ">
+          <div class="reflejo-luz-3d" aria-hidden="true"></div>
           <div style="
             background: rgba(24, 14, 42, 0.78);
             padding: 16px 14px;
