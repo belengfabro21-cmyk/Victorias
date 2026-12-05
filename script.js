@@ -25,7 +25,7 @@ const URL_GOOGLE_SHEET = "https://script.google.com/macros/s/AKfycbyg0NuelB3fl98
 const apartados = {
   inicio: {
     titulo: "✦ Bienvenida ✦",
-    descripcion: "Aquí tienes cómo se juega a cada modo. Elige un apartado en el menú de la izquierda para empezar."
+    descripcion: "Instrucciones"
   },
   juego1: {
     titulo: "301",
@@ -362,7 +362,7 @@ function activarAnimacionEntrada301() {
     if (zonaDinamica && btnActivo && btnActivo.textContent.trim() === "301") {
       renderizarVista301(zonaDinamica);
     }
-  }, 2450);
+  }, 2950);
 }
 
 function formatoPuntos(num) {
@@ -381,7 +381,7 @@ function renderizarInicio(contenedor) {
         box-shadow: 0 8px 20px rgba(136, 106, 162, 0.14);
       ">
         <h3 style="margin: 0 0 12px 0; font-size: 1.12rem; color: #572f6b;">
-          🎯 301 · Cómo se juega
+          🎯 301
         </h3>
         <ol style="margin: 0; padding-left: 20px; display: grid; gap: 8px; color: #3b2454; font-size: 0.96rem; line-height: 1.48;">
           <li>
@@ -411,7 +411,7 @@ function renderizarInicio(contenedor) {
         box-shadow: 0 8px 20px rgba(136, 106, 162, 0.14);
       ">
         <h3 style="margin: 0 0 12px 0; font-size: 1.12rem; color: #572f6b;">
-          ✦ Atrapa la respuesta · Cómo se juega
+          🕸️ Atrapa la respuesta
         </h3>
         <ol style="margin: 0; padding-left: 20px; display: grid; gap: 8px; color: #3b2454; font-size: 0.96rem; line-height: 1.48;">
           <li>
