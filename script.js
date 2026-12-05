@@ -269,6 +269,44 @@ function puntosRestantesJugador(jugador) {
   return calcularRecorrido301(key).restantesFinales;
 }
 
+function obtenerPuntosPorDia() {
+  const porDia = {};
+
+  for (const item of estado301.registro) {
+    const fecha = normalizarFechaISO(item.fecha);
+    if (!porDia[fecha]) {
+      porDia[fecha] = { j1: 0, j2: 0 };
+    }
+    if (item.jugadorKey === "j1") {
+      porDia[fecha].j1 += Number(item.puntos || 0);
+    } else if (item.jugadorKey === "j2") {
+      porDia[fecha].j2 += Number(item.puntos || 0);
+    }
+  }
+
+  return porDia;
+}
+
+function totalDiasGanadosJugador(jugador) {
+  const key = jugador === estado301.j2 ? "j2" : "j1";
+  const porDia = obtenerPuntosPorDia();
+  let diasGanados = 0;
+
+  for (const fecha of Object.keys(porDia)) {
+    const p1 = porDia[fecha].j1;
+    const p2 = porDia[fecha].j2;
+    if (key === "j1" && p1 > p2) diasGanados += 1;
+    if (key === "j2" && p2 > p1) diasGanados += 1;
+  }
+
+  return diasGanados;
+}
+
+function formatoDias(num) {
+  const valor = Number(num || 0);
+  return `${valor} ${valor === 1 ? "día" : "días"}`;
+}
+
 function obtenerGanadorActual301() {
   const rest1 = puntosRestantesJugador(estado301.j1);
   const rest2 = puntosRestantesJugador(estado301.j2);
@@ -367,6 +405,7 @@ function cambiarApartado(clave, botonPulsado) {
 function cromoVerticalHTML(jugador, colorBorde, haloPastel, esGanador = false) {
   const totalAcumulado = sumaPuntosHechos(jugador);
   const restantes = puntosRestantesJugador(jugador);
+  const diasGanados = totalDiasGanadosJugador(jugador);
   const textoMarcador = `Total: ${formatoPuntos(totalAcumulado)}`;
 
   const decoracionGanador = esGanador
@@ -471,8 +510,11 @@ function cromoVerticalHTML(jugador, colorBorde, haloPastel, esGanador = false) {
             <div style="font-size: 1rem; font-weight: 700; margin-bottom: 6px; color: #b9f3d8;">
               Quedan ${escapeHtml(formatoPuntos(restantes))}
             </div>
-            <div style="font-size: 0.95rem; font-weight: 700; margin-bottom: 12px; color: #f6c6e1;">
+            <div style="font-size: 0.95rem; font-weight: 700; margin-bottom: 6px; color: #f6c6e1;">
               Acumulado: ${escapeHtml(formatoPuntos(totalAcumulado))}
+            </div>
+            <div style="font-size: 0.95rem; font-weight: 800; margin-bottom: 12px; color: #fde68a;">
+              Días ganador: ${escapeHtml(formatoDias(diasGanados))}
             </div>
             <div style="font-size: 0.78rem; opacity: 0.85;">
               Clic para volver delante
@@ -569,20 +611,7 @@ function calcularGanadorDia(ptsJ1, ptsJ2) {
 }
 
 function registroDiasHTML() {
-  const porDia = {};
-
-  for (const item of estado301.registro) {
-    const fecha = normalizarFechaISO(item.fecha);
-    if (!porDia[fecha]) {
-      porDia[fecha] = { j1: 0, j2: 0 };
-    }
-    if (item.jugadorKey === "j1") {
-      porDia[fecha].j1 += Number(item.puntos || 0);
-    } else if (item.jugadorKey === "j2") {
-      porDia[fecha].j2 += Number(item.puntos || 0);
-    }
-  }
-
+  const porDia = obtenerPuntosPorDia();
   const fechasOrdenadas = Object.keys(porDia).sort().reverse();
 
   const filas = fechasOrdenadas.length
