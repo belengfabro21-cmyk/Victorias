@@ -304,10 +304,10 @@ function cromoVerticalHTML(jugador, colorBorde, haloPastel) {
     ">
       <div style="
         position: absolute;
-        top: 20.8%;
+        top: 15.5%;
         left: 13.6%;
         width: 72.8%;
-        height: 31.8%;
+        height: 37.1%;
         overflow: hidden;
         border-radius: 4px;
         z-index: 1;
