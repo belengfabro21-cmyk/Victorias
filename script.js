@@ -27,7 +27,8 @@ const TEMAS_BASE_ATRAPAR = [
   "Ciencia",
   "Arte",
   "Música",
-  "Cine y TV"
+  "Cine y TV",
+  "Otra"
 ];
 
 const PUNTOS_INICIALES_301 = 301;
@@ -170,6 +171,10 @@ function formatoSoloDia(fechaValor) {
 function normalizarNombreTema(temaRaw) {
   const limpio = String(temaRaw || "").trim();
   if (!limpio) return "";
+  const coincidenciaBase = TEMAS_BASE_ATRAPAR.find(
+    (t) => t.toLowerCase() === limpio.toLowerCase()
+  );
+  if (coincidenciaBase) return coincidenciaBase;
   return limpio.charAt(0).toUpperCase() + limpio.slice(1).toLowerCase();
 }
 
@@ -303,30 +308,12 @@ let estadoAtrapa = crearEstadoJuego([], CATEGORIAS_ATRAPAR, "atrapa");
 let tematicasAtrapaPorFecha = {};
 let fechaEditorTemasAtrapa = obtenerFechaHoy();
 let asignacionDragTemas = ["", "", "", "", "", "", ""];
-let categoriasDisponiblesDrag = [...TEMAS_BASE_ATRAPAR];
 let preguntaArrastradaIdx = null;
 let cargandoSheet = false;
 let mostrarAnimacionGanador301 = false;
 let timerAnimacionGanador301 = null;
 let mostrarAnimacionGanadorAtrapa = false;
 let timerAnimacionGanadorAtrapa = null;
-
-function sincronizarCategoriasDisponibles() {
-  const conjunto = new Set(TEMAS_BASE_ATRAPAR.map((t) => normalizarNombreTema(t)));
-  for (const arr of Object.values(tematicasAtrapaPorFecha)) {
-    if (Array.isArray(arr)) {
-      arr.forEach((t) => {
-        const norm = normalizarNombreTema(t);
-        if (norm) conjunto.add(norm);
-      });
-    }
-  }
-  asignacionDragTemas.forEach((t) => {
-    const norm = normalizarNombreTema(t);
-    if (norm) conjunto.add(norm);
-  });
-  categoriasDisponiblesDrag = Array.from(conjunto);
-}
 
 function cargarAsignacionDragParaFecha(fechaISO) {
   const f = normalizarFechaISO(fechaISO);
@@ -335,7 +322,6 @@ function cargarAsignacionDragParaFecha(fechaISO) {
   asignacionDragTemas = Array.from({ length: 7 }, (_, i) =>
     normalizarNombreTema(guardados[i] || "")
   );
-  sincronizarCategoriasDisponibles();
 }
 
 function obtenerApartadoActivoClave() {
@@ -950,7 +936,6 @@ function soltarPreguntaEnCategoria(evento, categoriaNombre) {
 
   asignacionDragTemas[preguntaArrastradaIdx] = catNorm;
   preguntaArrastradaIdx = null;
-  sincronizarCategoriasDisponibles();
   refrescarVistaActivaSiAplica();
 }
 
@@ -959,18 +944,6 @@ function quitarAsignacionPregunta(idx) {
     asignacionDragTemas[idx] = "";
     refrescarVistaActivaSiAplica();
   }
-}
-
-function anadirNuevaCategoriaDrag() {
-  const inp = document.getElementById("inp-nueva-categoria-drag");
-  if (!inp) return;
-  const nueva = normalizarNombreTema(inp.value);
-  if (!nueva) return;
-  if (!categoriasDisponiblesDrag.includes(nueva)) {
-    categoriasDisponiblesDrag.push(nueva);
-  }
-  inp.value = "";
-  refrescarVistaActivaSiAplica();
 }
 
 async function guardarTematicasDiaAtrapa() {
@@ -995,8 +968,6 @@ async function guardarTematicasDiaAtrapa() {
 }
 
 function panelDragTemasAtrapaHTML() {
-  sincronizarCategoriasDisponibles();
-
   const fichasPreguntas = Array.from({ length: 7 }, (_, idx) => {
     const temaAsignado = asignacionDragTemas[idx];
     const estiloFondo = temaAsignado
@@ -1036,7 +1007,7 @@ function panelDragTemasAtrapaHTML() {
     `;
   }).join("");
 
-  const cubosCategorias = categoriasDisponiblesDrag.map((cat) => {
+  const cubosCategorias = TEMAS_BASE_ATRAPAR.map((cat) => {
     const preguntasEnEstaCat = [];
     asignacionDragTemas.forEach((t, idx) => {
       if (t === cat) preguntasEnEstaCat.push(idx);
@@ -1089,16 +1060,6 @@ function panelDragTemasAtrapaHTML() {
         <input id="inp-fecha-temas-atrapa" type="date" value="${escapeAttr(fechaEditorTemasAtrapa)}"
           onchange="cambiarFechaDragTemas(this.value)"
           style="padding:8px 11px;border-radius:14px;border:1.5px solid #bfa0dc;background:#fcf9fd;color:#3a224f;" />
-
-        <div style="display:flex;gap:6px;align-items:center;">
-          <input id="inp-nueva-categoria-drag" type="text" placeholder="Nueva categoría..."
-            onkeydown="if(event.key==='Enter'){event.preventDefault();anadirNuevaCategoriaDrag();}"
-            style="padding:8px 11px;border-radius:14px;border:1.5px solid #bfa0dc;background:#fcf9fd;color:#3a224f;font-weight:700;font-size:0.86rem;" />
-          <button type="button" onclick="anadirNuevaCategoriaDrag()"
-            style="padding:8px 12px;border-radius:14px;border:1.5px solid #8ed8b6;background:#f4fcf8;color:#165b45;font-weight:800;cursor:pointer;font-size:0.84rem;">
-            + Añadir
-          </button>
-        </div>
       </div>
 
       <div style="display:grid;grid-template-columns:minmax(210px, 1fr) minmax(260px, 1.6fr);gap:14px;align-items:start;margin-bottom:14px;">
@@ -1601,24 +1562,4 @@ function inicializarInicio() {
   const zonaDinamica = document.getElementById("zona-dinamica");
   if (tarjeta) {
     tarjeta.style.maxWidth = "760px";
-    tarjeta.style.width = "100%";
-  }
-  if (zonaDinamica) {
-    renderizarInicio(zonaDinamica);
-  }
-}
-
-inicializarInicio();
-cargarDesdeGoogleSheet();
-
-function escapeHtml(texto) {
-  return String(texto)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-}
-
-function escapeAttr(texto) {
-  return escapeHtml(texto).replaceAll("'", "&#39;");
-}
+    tarjeta.
