@@ -3,25 +3,35 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Victorias</title>
+  <title>301 · Dardos</title>
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
   <div class="contenedor">
     <aside class="menu-lateral">
-      <h2>Victorias</h2>
+      <h2>✦ Menú ✦</h2>
       <nav>
-        <button type="button" class="item-menu activo" onclick="cambiarApartado('inicio', this)">Inicio</button>
-        <button type="button" class="item-menu" onclick="cambiarApartado('juego1', this)">301</button>
-        <button type="button" class="item-menu" onclick="cambiarApartado('juego2', this)">Juego 2</button>
-        <button type="button" class="item-menu" onclick="cambiarApartado('juego3', this)">Juego 3</button>
+        <button type="button" class="item-menu activo" onclick="cambiarApartado('inicio', this)">
+          Inicio
+        </button>
+        <button type="button" class="item-menu" onclick="cambiarApartado('juego1', this)">
+          301
+        </button>
+        <button type="button" class="item-menu" onclick="cambiarApartado('juego2', this)">
+          Juego 2
+        </button>
+        <button type="button" class="item-menu" onclick="cambiarApartado('juego3', this)">
+          Juego 3
+        </button>
       </nav>
     </aside>
 
     <main class="zona-principal">
       <section id="tarjeta-contenido" class="tarjeta-contenido">
         <h1 id="titulo-apartado">✦ Bienvenida ✦</h1>
-        <p id="texto-apartado">Elige un apartado en el menú de la izquierda para empezar a jugar y restar puntos en 301.</p>
+        <p id="texto-apartado">
+          Elige un apartado en el menú de la izquierda para empezar a jugar y restar puntos en 301.
+        </p>
         <div id="zona-dinamica"></div>
       </section>
     </main>
