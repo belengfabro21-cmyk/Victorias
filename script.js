@@ -20,7 +20,6 @@ const PUNTOS_INICIALES_301 = 301;
 const RUTA_FONDO_CROMO = "./fondo-cromo.png";
 const RUTA_DORSO_CROMO = "./dorso-cromo.jpg";
 const RUTA_BOLA_DESTELLO = "./bola.png";
-const RUTA_FONDO_GENERAL = "./fondo.png";
 const GIF_JUGADOR_1 = "./ale.gif";
 const GIF_JUGADOR_2 = "./belen.gif";
 
@@ -821,7 +820,7 @@ function formularioAtrapaHTML() {
 
   return `
     <div style="background:linear-gradient(135deg,rgba(225,214,246,0.9),rgba(220,244,232,0.9));border:2px solid rgba(184,148,206,0.48);border-radius:22px;padding:16px;margin-bottom:18px;box-shadow:0 8px 20px rgba(136,106,162,0.14);">
-      <h3 style="margin:0 0 12px 0;font-size:1.05rem;color:#572f6b;">♡ Añadir puntuación del día (7 respuestas + %)</h3>
+      <h3 style="margin:0 0 12px 0;font-size:1.05rem;color:#572f6b;">♡ Añadir puntuación del día</h3>
       <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;">
         <input id="inp-fecha-atrapa" type="date" value="${escapeAttr(obtenerFechaHoy())}"
           style="padding:8px 11px;border-radius:14px;border:1.5px solid #bfa0dc;background:#fcf9fd;color:#3a224f;" />
